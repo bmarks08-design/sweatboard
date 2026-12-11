@@ -11,3 +11,4 @@
 | 7 | Fixed | Merging a DraftKings file replaced the contest's real name with "DK contest …". | Fixed. |
 | 8 | Fixed | Parallel lookups on the server overwrote each other's usage counts. | Fixed: per-request tally, one write. |
 | 9 | Fixed | On the live server, "Find my contests" for NFL failed: Cloudflare's free plan allows 50 outside calls per request and the slate had 52 live contests to check. | Fixed: the server searches in rounds of about 40 (`next`/`from`), and the app keeps asking until all are checked. |
+| 10 | Medium | A download's charge appears in the *next* call's quota headers, so the server books it late and under the wrong endpoint. Totals and the budget guard catch up on the next call. | Open. Plan: book a download at its known cost (lineup count) and reconcile with the headers. |

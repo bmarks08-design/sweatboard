@@ -19,8 +19,8 @@ Everything here was tested with real calls on Dec 11, 2026 unless it is marked *
 | `GET /dfs/contests/{id}/projections`, `/dfs/slates/{id}/ownership` | 0 | n/a | Projections and **projected** ownership. **Not used**: Sweatboard shows no projections. |
 | `/dfs/slates/{id}/lines`, `/props`, `/injuries`, `/dfs/contests/{id}/stacks` | 0 | n/a | Exist (found in STAT-API's site code). Not used yet. |
 
-### Re-downloading the same snapshot (observed once, Dec 11)
-The live server downloaded contest 163253604's field (5,112 lineups, snapshot `read_at` 05:07Z) that this key had already downloaded earlier in the day. The quota rose by only 2 records across the whole test, so STAT-API appears not to charge again for a snapshot the key already has. Not relied on: the server's budget guard still assumes full price.
+### Download charges show up late in the quota headers (Dec 11)
+The live server re-downloaded contest 163253604 (5,112 lineups) that this key had already downloaded earlier. The download's own `X-Quota-Used` header barely moved (+2), but the next call showed +5,112. So a re-download is charged in full, and the charge appears in the headers of a later call, not the download itself.
 
 ### Rate limit (measured)
 Short bursts of about 30 requests a second pass. 10 a second sustained for 150 requests: no errors. 16 a second sustained: `429 Rate limit exceeded. Retry after 1 seconds` with `Retry-After: 1`. No rate-limit headers otherwise. The server paces calls 110 ms apart and retries a 429 once or twice.

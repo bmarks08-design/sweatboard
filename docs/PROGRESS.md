@@ -27,7 +27,7 @@ _Last updated: Dec 11, 2026_
 
 ## Server live (Dec 11)
 - Sweatboard server deployed on Cloudflare's free plan, with an access code; STAT-API key added by you in the Worker's settings.
-- Tested live: "Find my contests" found a test username's entry in a live NFL contest (52 live contests checked in 2 rounds, 2 records); "Track" loaded the full 5,112-lineup field (46 KB compressed); repeat checks served from storage (304, free).
+- Tested live: "Find my contests" found a test username's entry in a live NFL contest (52 live contests checked in 2 rounds); "Track" loaded the full 5,112-lineup field (46 KB compressed, 5,112 records); repeat checks served from storage (304, free).
 
 ## Waiting on you
 - Paste the private server address (with code) into Sweatboard → Settings → Sweatboard server on each family phone.
