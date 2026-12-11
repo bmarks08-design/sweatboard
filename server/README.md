@@ -1,6 +1,6 @@
-# Sweatboard server (private testing)
+# Sweatboard server
 
-A small Cloudflare Worker that keeps the STAT-API key off the phone and shares each contest download between everyone using Sweatboard. **Keep it private until STAT-API confirms display rights** (see ../docs/LICENSES.md).
+A small Cloudflare Worker that keeps the STAT-API key off the phone and shares each contest download between everyone using Sweatboard. STAT-API allows commercial use under $100k a year (see ../docs/LICENSES.md).
 
 ## What it serves
 | Path | What | Records |

@@ -1,4 +1,4 @@
-# Sweatboard server: private testing only. Deploy with `npx wrangler deploy` from this folder.
+# Sweatboard server. Deploy with `npx wrangler deploy` from this folder.
 name = "sweatboard-server"
 main = "worker.js"
 compatibility_date = "2025-01-01"

@@ -1128,7 +1128,7 @@ function uploadSheet(err){const lu=S.upTab==='lu';const ACC='.csv,.zip,.json,tex
  const appHint=andr?'<li>If the DraftKings app opens instead of the website, come back, press and hold <b>Open DraftKings</b> and choose <b>Open in new tab</b>.</li>':ios?'<li>If the DraftKings app opens instead of the website, come back, press and hold <b>Open DraftKings</b> and choose <b>Open in Safari</b> or <b>Open in New Tab</b>.</li>':'';
  const bring=andr?(inst?'When the download finishes, tap it, choose <b>Share</b>, then <b>Sweatboard</b>. Or pick it here:':'Pick the download here. Tip: add Sweatboard to your home screen and you can send downloads straight here with <b>Share</b>.'):ios?'It saves to <b>Files → Downloads</b>. Pick it here. There\'s no need to unzip it.':'Pick the .zip or .csv here. There\'s no need to unzip it.';
  const lib=S.lib.length?`<div class="clib"><h4>Your contests</h4>${S.lib.map(c=>`<div class="cl"><span><b>${esc(shortC(c))}</b><small>${c.entries.length.toLocaleString()} entries · ${esc(statusC(c))}</small></span><button class="btn sm" data-act="rmC" data-key="${esc(c.key)}">Remove</button></div>`).join('')}</div>`:'';
- const auto=S.backend&&!lu?`<div class="impauto"><h4>Find my contests automatically</h4><p class="note" style="margin:0 0 8px">Private test. Looks for your username in today's DraftKings contests that have lineups available.</p><button class="btn pri" data-act="autoFind">Find my contests</button><div id="autoRes"></div></div>`:'';
+ const auto=S.backend&&!lu?`<div class="impauto"><h4>Find my contests automatically</h4><p class="note" style="margin:0 0 8px">Looks for your username in today's DraftKings contests that have lineups available.</p><button class="btn pri" data-act="autoFind">Find my contests</button><div id="autoRes"></div></div>`:'';
  openSheet(`<h3>Import</h3><p class="sub">${lu?'Just your lineups from DraftKings or FanDuel: your players, your exposure and live lineup scores.':'Your whole DraftKings contest: live ranks, who to root for, and your chances to win and cash.'}</p>
  <div class="tabs seg" style="background:var(--chip)"><button data-act="tab" data-tab="c" class="${lu?'':'on'}" style="color:var(--ink)">Whole contest · DK</button><button data-act="tab" data-tab="lu" class="${lu?'on':''}" style="color:var(--ink)">Just my lineups · DK or FD</button></div>
  ${lu?`<ol><li>Open <b>draftkings.com</b> or <b>fanduel.com</b> in Safari or Chrome, not the app.</li><li>${desk}</li>
@@ -1137,9 +1137,9 @@ function uploadSheet(err){const lu=S.upTab==='lu';const ACC='.csv,.zip,.json,tex
  <p class="note">This reads only your lineups. You'll see your exposure to each player but not the field's. For field ownership, import a whole DraftKings contest.</p>`
  :`<div class="fld"><label for="userSh">Your DraftKings username</label><input id="userSh" value="${esc(S.user)}" placeholder="So we can find your entries" autocomplete="off" autocapitalize="off"></div>
  ${auto}
- <div class="stepc"><b>1</b><div><h4>Get the file from DraftKings</h4><p>Log in, open your contest from <b>My Contests → Live</b>, and tap <b>Export Lineups to CSV</b> under the standings. It shows up once the contest locks.</p>
+ <div class="stepc"><b>1</b><div><h4>Get the file from DraftKings</h4><p>DraftKings' mobile site has no Export button, so use the <b>desktop site</b> in your phone's browser:</p><p style="font-size:13px;color:var(--muted)">${desk}</p><p>Then log in, open your contest from <b>My Contests → Live</b>, and tap <b>Export Lineups to CSV</b> under the standings. It shows up once the contest locks.</p>
   <a class="btn" href="https://www.draftkings.com/mycontests" target="_blank" rel="noopener">Open DraftKings</a>
-  <details><summary>Don't see Export, or the app opens?</summary><ul><li>${desk}</li>${appHint}<li>Export only works on the DraftKings website, not in the DraftKings app.</li></ul></details></div></div>
+  <details><summary>Still no Export, or the app opens?</summary><ul><li>Make sure the page reloaded as the desktop site (it looks like the computer version).</li>${appHint}<li>Export only works on the DraftKings website, not in the DraftKings app.</li></ul></details></div></div>
  <div class="stepc"><b>2</b><div><h4>Bring it here</h4><p>${bring}</p></div></div>
  <p class="note">Import a newer file for the same contest any time, for example after later games start. Sweatboard fills in the players that were hidden and keeps everything it already had. FanDuel doesn't offer contest downloads, so the whole-field view is DraftKings only.</p>`}
  ${err?`<p class="note" style="color:var(--red)">${esc(err)}</p>`:''}
@@ -1147,12 +1147,15 @@ function uploadSheet(err){const lu=S.upTab==='lu';const ACC='.csv,.zip,.json,tex
  ${S.src==='demo'?`<button class="btn" data-act="${lu?'sampleLu':'sample'}">Try a sample</button>`:''}
  ${lu&&S.lu?'<button class="btn" data-act="clearLu">Remove lineups</button>':''}<button class="btn" data-act="close">Done</button></div>
  ${lu?'':lib}`)}
-/* Private testing only: a Sweatboard server holds the STAT-API key and shares each contest download with everyone. */
+/* A Sweatboard server holds the STAT-API key and shares each contest download with everyone. */
 const API=p=>{const u=S.backend.trim(),m=/[?&]code=([^&#]+)/.exec(u),b=u.replace(/[?#].*$/,'').replace(/\/+$/,'');return b+p+(m?(p.includes('?')?'&':'?')+'code='+m[1]:'')};
 async function autoFind(){const box=$('#autoRes');const u=(($('#userSh')||{}).value||S.user).trim();if(!u){box.innerHTML='<p class="note" style="margin:8px 0 0">Type your DraftKings username first.</p>';return}
  S.user=u;LS.set('user',u);rememberUser(u);box.innerHTML='<p class="note" style="margin:8px 0 0">Looking through today\'s contests…</p>';
- try{const r=await fetch(API('/v1/find?sport='+SPORT+'&site=dk&user='+encodeURIComponent(u)));const j=await r.json();if(!r.ok)throw new Error(j.message||'The server couldn\'t search right now.');
-  const L=j.contests||[];if(!L.length){box.innerHTML=`<p class="note" style="margin:8px 0 0">No contests with <b>${esc(u)}</b> yet. Most DraftKings contests only release their lineups after they finish, so import the file from DraftKings below instead.</p>`;return}
+ try{const L=[];let from=0,j={};
+  /* The server searches big slates in rounds of about 40 contests; keep asking until it has checked them all. */
+  for(let round=0;round<20&&from!=null;round++){const r=await fetch(API('/v1/find?sport='+SPORT+'&site=dk&user='+encodeURIComponent(u)+(from?'&from='+from:'')));j=await r.json();if(!r.ok)throw new Error(j.message||'The server couldn\'t search right now.');
+   L.push(...(j.contests||[]));from=j.next;if(from!=null&&j.total)box.innerHTML=`<p class="note" style="margin:8px 0 0">Looking through today's contests… ${j.checked} of ${j.total} checked${L.length?', found '+L.length:''}</p>`}
+  if(j.message&&!L.length)throw new Error(j.message);if(!L.length){box.innerHTML=`<p class="note" style="margin:8px 0 0">No contests with <b>${esc(u)}</b> yet. Most DraftKings contests only release their lineups after they finish, so import the file from DraftKings below instead.</p>`;return}
   box.innerHTML=L.map(c=>`<div class="ar"><span><b>${esc(c.name)}</b><small>${(c.entries||0).toLocaleString()} entries · you have ${c.mine||'?'} · ${c.available?(c.final?'final results':'live snapshot'):'not released yet'}</small></span>${c.available?`<button class="btn sm pri" data-act="autoTrack" data-id="${esc(String(c.id))}">Track</button>`:''}</div>`).join('')}
  catch(e){box.innerHTML=`<p class="note" style="margin:8px 0 0;color:var(--red)">${esc(e.message||'Couldn\'t reach the server.')} You can still import the file from DraftKings below.</p>`}}
 const etags={};async function autoTrack(id,quiet){try{const r=await fetch(API('/v1/contest/'+encodeURIComponent(id)+'/field?u='+encodeURIComponent(S.user)),{headers:etags[id]&&S.lib.some(c=>c.autoId===String(id))?{'if-none-match':etags[id]}:{}});if(r.status===304)return;if(r.headers.get('etag'))etags[id]=r.headers.get('etag');const j=await r.json();if(!r.ok)throw new Error(j.message||'That contest isn\'t available yet.');
@@ -1197,7 +1200,7 @@ function settingsSheet(){openSheet(`<h3>Settings</h3><p class="sub">Your stars, 
  <p class="note">For when you run your own stats server in the Sweatboard format. Leave blank to use ESPN's public feed.</p>
  <div class="fld"><label for="pxIn">ESPN proxy (advanced, optional)</label><input id="pxIn" value="${esc(S.proxy)}" placeholder="https://your-proxy.example.com" autocomplete="off"></div>
  <p class="note">Leave this blank to read ESPN's feed directly. Only fill it in if your browser blocks the feed and you run your own pass-through proxy.</p>
- <div class="fld"><label for="beIn">Sweatboard server (private testing)</label><input id="beIn" value="${esc(S.backend)}" placeholder="Leave blank" autocomplete="off" inputmode="url"></div>
+ <div class="fld"><label for="beIn">Sweatboard server</label><input id="beIn" value="${esc(S.backend)}" placeholder="Leave blank" autocomplete="off" inputmode="url"></div>
  <div class="acts"><button class="btn pri" data-act="saveSet">Save and reload stats</button><button class="btn" data-act="clearAll">Clear stars and props</button><button class="btn" data-act="close">Close</button></div>`)}
 
 /* ---------- events ---------- */

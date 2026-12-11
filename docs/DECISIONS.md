@@ -14,4 +14,7 @@
 | Dec 11 | Cloudflare Worker + KV for the server. | Free tier fits a family app; no server to maintain. Durable Objects or R2 only if needed. |
 | Dec 11 | Web share target now; Capacitor wrapper later for app stores. | Share-to-Sweatboard works today on Android when installed; Capacitor reuses the same code. |
 | Dec 11 | The automatic-import option only appears when a server is set in Settings. | Keeps STAT-API data out of the public app until display rights are confirmed. |
+| Dec 11 | Import sheet leads with "use the desktop site" instead of hiding it. | Confirmed on a real phone: DraftKings' mobile site has no Export button. |
+| Dec 11 | STAT-API features can go public (no more "private testing" labels). | Owner reports STAT-API allows commercial use under $100k/year. |
+| Dec 11 | Deploy the server on Cloudflare's free tier. | It's what saves the most STAT-API records: each contest is downloaded once for everyone and only re-downloaded when DraftKings has a newer file. |
 | Dec 11 | MLB, CFB and CBB are not offered for automatic import. | Their STAT-API league ids aren't verified. |

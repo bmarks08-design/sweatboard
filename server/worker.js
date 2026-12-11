@@ -1,4 +1,4 @@
-/* Sweatboard server (Cloudflare Worker). PRIVATE TESTING ONLY until STAT-API display rights are confirmed.
+/* Sweatboard server (Cloudflare Worker). STAT-API allows commercial use under $100k a year (see docs/LICENSES.md).
 
    What it does
    - Holds the STAT-API key (a Worker secret). The key never reaches the phone, the page or the repository.
@@ -15,6 +15,7 @@ const DEFAULTS = {
   RESERVE_PCT: '10',            // never go below this share of the monthly allowance
   DAILY_LIMIT: '150000',        // records per UTC day
   MAX_DOWNLOAD: '60000',        // largest single contest download allowed (records = lineups)
+  SUBREQ_MAX: '45',            // outside calls per request (Cloudflare free plan: 50; paid: 1000)
   FIND_MAX_CONTESTS: '400',     // most contests checked per "find my contests" search (a miss is free)
   REFRESH_MIN_SEC: '240',       // never re-check one contest's snapshot more often than this
   RATE_PER_MIN: '60',           // requests per minute per client IP
@@ -55,7 +56,7 @@ async function getQuota(env) { return (await env.SB.get('quota', 'json')) || nul
 
 /* Usage for one incoming request is tallied in memory and written once at the end (parallel lookups can't overwrite
    each other's counts). Records spent come from the X-Quota-Used header, which only ever goes up. */
-function newAcct(q) { return { q, used0: q ? q.used : null, maxUsed: q ? q.used : null, calls: 0, records: 0, cacheHits: 0, errors: 0, ms: 0, byEndpoint: {}, byUser: {}, quota: null }; }
+function newAcct(q) { return { q, used0: q ? q.used : null, maxUsed: q ? q.used : null, sub: 0, calls: 0, records: 0, cacheHits: 0, errors: 0, ms: 0, byEndpoint: {}, byUser: {}, quota: null }; }
 /* KV's free tier allows about 1,000 writes a day, so routine counters wait in memory and are written only when
    records were spent, something failed, or 10 minutes have passed. */
 const PEND = newAcct(null); let lastFlush = 0;
@@ -91,8 +92,9 @@ async function stat(env, a, path, { endpoint, user, maxRecords = 0 } = {}) {
   for (let attempt = 0; ; attempt++) {
     const wait = nextSlot - Date.now(); nextSlot = Math.max(Date.now(), nextSlot) + PACE_MS; if (wait > 0) await new Promise(res => setTimeout(res, wait));
     try {
+      if (++a.sub > +cfg(env, 'SUBREQ_MAX')) { const e = new Error('Too many calls in one request.'); e.code = 'more'; throw e; }
       r = await fetch(cfg(env, 'STAT_API_BASE') + path, { headers: { authorization: 'Bearer ' + env.STAT_API_KEY, accept: 'application/json' } });
-    } catch (err) { if (attempt < 1) continue; a.errors++; const e = new Error('STAT-API unreachable'); e.status = 502; throw e; }
+    } catch (err) { if (err.code === 'more') throw err; if (attempt < 1) continue; a.errors++; const e = new Error('STAT-API unreachable'); e.status = 502; throw e; }
     if (r.status !== 429 || attempt >= 2) break;
     a.byEndpoint.rate_limited = a.byEndpoint.rate_limited || { calls: 0, records: 0 }; a.byEndpoint.rate_limited.calls++;
     await new Promise(res => setTimeout(res, Math.min(3, +r.headers.get('retry-after') || 1) * 1000));
@@ -152,18 +154,23 @@ async function find(req, env, url, a) {
   const rank = c => (c.lineups_status === 'live' ? 0 : 1);
   cands.sort((x, y) => rank(x) - rank(y) || (x.entry_count || 0) - (y.entry_count || 0));
   cands = cands.slice(0, +cfg(env, 'FIND_MAX_CONTESTS'));
-  const found = [];
+  // Cloudflare's free plan allows 50 outside calls per request, so a big slate is searched in rounds: the app asks again with &from=next.
+  const from = Math.max(0, Math.min(cands.length, parseInt(url.searchParams.get('from') || '0', 10) || 0));
+  const total = cands.length;
+  cands = cands.slice(from);
+  const found = []; let budgetStop = null;
   // A user who isn't in a contest gets 404, which costs nothing. A hit costs 1 record per lineup of theirs (a handful).
-  let i = 0;
+  let i = 0, stopAt = cands.length;
   const worker = async () => {
-    while (i < cands.length) {
-      const c = cands[i++];
+    while (i < stopAt) {
+      const idx = i++, c = cands[idx];
       const mk = `u:${user.toLowerCase()}:${c.id}`, mm = MISS.get(mk);
       let mine = mm && Date.now() - mm < (c.lineups_status === 'live' ? 3600e3 : 86400e3) ? 0 : null;
       if (mine == null) { const memo = await env.SB.get(mk, 'json'); if (memo) mine = memo.mine; }
       if (mine == null) {
-        const r = await stat(env, a, `/dfs/contests/${c.id}/users/${encodeURIComponent(user)}/lineups`, { endpoint: 'user_lineups', user, maxRecords: c.max_entries_per_user || 150 }).catch(e => (e.code === 'budget' ? null : Promise.reject(e)));
-        if (!r) break;
+        let r;
+        try { r = await stat(env, a, `/dfs/contests/${c.id}/users/${encodeURIComponent(user)}/lineups`, { endpoint: 'user_lineups', user, maxRecords: c.max_entries_per_user || 150 }); }
+        catch (e) { if (e.code === 'more') { stopAt = Math.min(stopAt, idx); break; } if (e.code === 'budget') { stopAt = Math.min(stopAt, idx); budgetStop = e.message; break; } throw e; }
         if (r.status === 200) { const j = await r.json(); mine = (j.lineups || []).length || 1; } else mine = 0;
         if (mine > 0) await env.SB.put(mk, JSON.stringify({ mine }), { expirationTtl: 86400 * 3 }); else MISS.set(mk, Date.now());
       }
@@ -172,7 +179,8 @@ async function find(req, env, url, a) {
   };
   await Promise.all(Array.from({ length: 4 }, worker));
   found.sort((x, y) => (y.live ? 1 : 0) - (x.live ? 1 : 0));
-  return json({ contests: found, checked: cands.length }, 200, req, env);
+  const done = from + stopAt;
+  return json({ contests: found, checked: done, total, next: done < total && !budgetStop ? done : null, message: budgetStop || undefined }, 200, req, env);
 }
 
 /* ---------- one contest's whole field, downloaded once and shared ---------- */

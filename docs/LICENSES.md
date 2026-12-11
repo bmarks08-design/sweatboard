@@ -1,8 +1,9 @@
 # Licensing and permissions
 
-Nothing below is confirmed. Until it is, STAT-API-based features stay private (they only appear when a private server is set in Settings, and no server is deployed).
+## STAT-API: commercial use allowed under $100k a year
+Reported by the owner on Dec 11, 2026: STAT-API allows commercial use of its product as long as the business makes under $100,000 a year; above that, contact them. Sweatboard is free, so it's well under. **Keep a written copy** (email or their terms page, with the date) in case the terms change.
 
-## STAT-API: questions to send them
+The questions below are still worth confirming with them in writing:
 1. Can data from the Pro plan be shown in a **free public mobile app** (Google Play, App Store)? With ads?
 2. Can contest lineups, standings and ownership be **cached** on our server and **shared** between users of the app, so a contest is downloaded once?
 3. Can we show **derived numbers** (our own live ranks, ownership computed from your contest files, win chances)?

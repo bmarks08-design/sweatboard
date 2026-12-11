@@ -20,7 +20,14 @@ _Last updated: Dec 11, 2026_
 4. Confirm NHL, MLB and college scoring rules from DraftKings and FanDuel pages.
 5. Move ranking and the simulation fully off the main thread for 250k+ contests.
 
+## Answered Dec 11
+- DraftKings' mobile site has no Export: the Import sheet now leads with the desktop site.
+- STAT-API allows commercial use under $100k/year.
+- Go ahead with Cloudflare.
+
+## Server live (Dec 11)
+- Sweatboard server deployed on Cloudflare's free plan, with an access code; STAT-API key added by you in the Worker's settings.
+- Tested live: "Find my contests" found the family's live NFL contest (52 live contests checked in 2 rounds, 2 records); "Track" loaded the full 5,112-lineup field (46 KB compressed); repeat checks served from storage (304, free).
+
 ## Waiting on you
-- **Cloudflare account** (free) to deploy the server. No purchase needed.
-- **Licensing answers** from STAT-API (see LICENSES.md) before anything STAT-API-based is public.
-- **Phones:** a test of the DraftKings export on your Android/iPhone, or screenshots of where Export appears.
+- Paste the private server address (with code) into Sweatboard → Settings → Sweatboard server on each family phone.
