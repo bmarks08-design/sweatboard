@@ -12,11 +12,11 @@ In the app, open **Settings → Your stats API** and enter the server's base URL
 | `GET {url}/{sport}/games/{gameId}.json` | `Detail` | Only for games that have no `detail` inside `live.json` |
 | `GET {url}/{sport}/rosters/{teamId}.json` | `{ "players": [{ "name", "pos", "inj" }] }` | No, but it lets users find and star players before they record a stat, and it supplies positions and injuries |
 
-`{sport}` is `nfl`, `nba` or `nhl`. The server must send `Access-Control-Allow-Origin: *`, because the app calls it from the browser.
+`{sport}` is `nfl`, `nba`, `nhl`, `mlb`, `cfb` (college football) or `cbb` (men's college basketball). The server must send `Access-Control-Allow-Origin: *`, because the app calls it from the browser.
 
 The cheapest setup is to put every game's `detail` inside `live.json`. Then each phone makes **one request** per refresh, and that one file can sit on a CDN or a storage bucket. The app refreshes every 30 seconds while games are live and every 5 minutes otherwise.
 
-Working examples, built from ESPN data by the app's own ESPN provider: [`samples/nfl-live.json`](samples/nfl-live.json), [`samples/nba-live.json`](samples/nba-live.json), [`samples/nhl-live.json`](samples/nhl-live.json).
+Working examples, built from ESPN data by the app's own ESPN provider: [`samples/nfl-live.json`](samples/nfl-live.json), [`samples/nba-live.json`](samples/nba-live.json), [`samples/nhl-live.json`](samples/nhl-live.json), [`samples/mlb-live.json`](samples/mlb-live.json).
 
 ## Game
 
@@ -128,6 +128,16 @@ Lineup changes and the live situation (all optional, but they drive the tags):
 | `role` | `"off"` if his team is batting, `"def"` if it is fielding |
 
 A `Detail` for an MLB game can also carry `"inh"` and `"sit"`, which update the game's inning half and situation.
+
+### College football and college basketball
+
+`cfb` uses the NFL player stats and `cbb` uses the NBA player stats, with these differences:
+
+- **CFB:** no `dst`, and no kickers. Positions are `QB`, `RB` or `WR`. A `TE` is shown as `WR`, because that's how DraftKings and FanDuel list them.
+- **CBB:** positions are `G` or `F` (a `C` counts as `F`). `period` is the half: `1`, `2`, then `3` and up for overtime. A 20-minute half is `clockSec` 1200. Players foul out at 5 `pf`.
+- **Both:** a team can carry `"rank"` (AP or CFP rank, `0` if unranked). Until the user picks games, the app follows games with a ranked team.
+
+A college day can have 100+ games, so the app only asks for `games/{id}.json` and rosters for the games the user follows. Putting every game's `detail` in `live.json` still works, but it makes the file big.
 
 ## What the app does with it
 
