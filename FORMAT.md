@@ -12,11 +12,11 @@ In the app, open **Settings → Your stats API** and enter the server's base URL
 | `GET {url}/{sport}/games/{gameId}.json` | `Detail` | Only for games that have no `detail` inside `live.json` |
 | `GET {url}/{sport}/rosters/{teamId}.json` | `{ "players": [{ "name", "pos", "inj" }] }` | No, but it lets users find and star players before they record a stat, and it supplies positions and injuries |
 
-`{sport}` is `nfl` or `nba`. The server must send `Access-Control-Allow-Origin: *`, because the app calls it from the browser.
+`{sport}` is `nfl`, `nba` or `nhl`. The server must send `Access-Control-Allow-Origin: *`, because the app calls it from the browser.
 
 The cheapest setup is to put every game's `detail` inside `live.json`. Then each phone makes **one request** per refresh, and that one file can sit on a CDN or a storage bucket. The app refreshes every 30 seconds while games are live and every 5 minutes otherwise.
 
-Working examples, built from ESPN data by the app's own ESPN provider: [`samples/nfl-live.json`](samples/nfl-live.json), [`samples/nba-live.json`](samples/nba-live.json).
+Working examples, built from ESPN data by the app's own ESPN provider: [`samples/nfl-live.json`](samples/nfl-live.json), [`samples/nba-live.json`](samples/nba-live.json), [`samples/nhl-live.json`](samples/nhl-live.json).
 
 ## Game
 
@@ -30,6 +30,7 @@ Working examples, built from ESPN data by the app's own ESPN provider: [`samples
   "poss": "7",                       // NFL only: team id with the ball, or null
   "rz": false,                       // NFL only: in the red zone
   "down": "2nd & 6 at PHI 14",       // NFL only, optional
+  "pp": "6",                         // NHL only: team id on the power play, or null
   "detail": { ... }                  // optional Detail, see below
 }
 ```
@@ -73,6 +74,22 @@ The NFL team `name` must be the nickname ("Eagles"), because DraftKings names a 
 | `pf` | personal fouls | `tech` | technical fouls |
 | `ej` | `true` if ejected | `on` | `true` if on the floor right now |
 | `starter` | `true` if he started | `dnp` | `true` if he didn't play |
+
+### NHL player stats
+
+Skater positions are `C`, `W` (LW and RW count as W) or `D`. Goalies are `G`.
+
+| Key | Meaning | Key | Meaning |
+|---|---|---|---|
+| `hG` `hA` | goals, assists | `sog` | shots on goal |
+| `hBlk` | blocked shots | `ppp` `shp` | power-play points, short-handed points |
+| `soG` | shootout goals | `toi` | time on ice in **seconds** |
+| `pim` | penalty minutes | `hits` `pm` | hits, plus/minus (display only) |
+| `boxLeft` | seconds left on a penalty he is serving now | `ej` | `true` if ejected (game misconduct or match penalty) |
+| `sa` `ga` `sv` | goalie: shots against, goals against, saves | `gW` `gOTL` | goalie win / OT loss: `1` once the game is final |
+| `so` | goalie shutout: `true` once final, if he played the whole game | | |
+
+A `Detail` for an NHL game can also carry `"pp"` (the team id on the power play). The app uses it for the scoreboard marker and the PP tag.
 
 ## What the app does with it
 

@@ -1,0 +1,247 @@
+{
+ "games": [
+  {
+   "id": "701",
+   "date": "2026-12-11T15:33:29.420Z",
+   "state": "in",
+   "period": 2,
+   "clock": "8:00",
+   "clockSec": 480,
+   "half": false,
+   "home": {
+    "id": "21",
+    "abbr": "TOR",
+    "name": "Maple Leafs",
+    "score": 1
+   },
+   "away": {
+    "id": "6",
+    "abbr": "EDM",
+    "name": "Oilers",
+    "score": 1
+   },
+   "poss": null,
+   "down": "",
+   "detail": {
+    "players": [
+     {
+      "name": "Connor McDavid",
+      "id": "1",
+      "teamId": "6",
+      "team": "EDM",
+      "pos": "C",
+      "stats": {
+       "hG": 1,
+       "hA": 1,
+       "sog": 5,
+       "ppp": 1,
+       "toi": 850,
+       "hits": 2
+      }
+     },
+     {
+      "name": "Leon Draisaitl",
+      "id": "2",
+      "teamId": "6",
+      "team": "EDM",
+      "pos": "C",
+      "stats": {
+       "hA": 1,
+       "sog": 3,
+       "hBlk": 1,
+       "ppp": 1,
+       "toi": 820,
+       "hits": 2
+      }
+     },
+     {
+      "name": "Zach Hyman",
+      "id": "4",
+      "teamId": "6",
+      "team": "EDM",
+      "pos": "LW",
+      "stats": {
+       "ej": true,
+       "sog": 1,
+       "toi": 360,
+       "pim": 10,
+       "hits": 2
+      }
+     },
+     {
+      "name": "Evan Bouchard",
+      "id": "3",
+      "teamId": "6",
+      "team": "EDM",
+      "pos": "D",
+      "stats": {
+       "hA": 1,
+       "sog": 2,
+       "hBlk": 3,
+       "ppp": 1,
+       "toi": 920,
+       "hits": 2
+      }
+     },
+     {
+      "name": "Stuart Skinner",
+      "id": "5",
+      "teamId": "6",
+      "team": "EDM",
+      "pos": "G",
+      "stats": {
+       "toi": 1680,
+       "sa": 20,
+       "ga": 1,
+       "sv": 19
+      }
+     },
+     {
+      "name": "Auston Matthews",
+      "id": "10",
+      "teamId": "21",
+      "team": "TOR",
+      "pos": "C",
+      "stats": {
+       "sog": 4,
+       "toi": 780,
+       "pim": 2,
+       "hits": 2
+      }
+     },
+     {
+      "name": "William Nylander",
+      "id": "12",
+      "teamId": "21",
+      "team": "TOR",
+      "pos": "RW",
+      "stats": {
+       "hG": 1,
+       "sog": 3,
+       "shp": 1,
+       "toi": 750,
+       "hits": 2
+      }
+     },
+     {
+      "name": "Morgan Rielly",
+      "id": "11",
+      "teamId": "21",
+      "team": "TOR",
+      "pos": "D",
+      "stats": {
+       "sog": 1,
+       "hBlk": 2,
+       "toi": 840,
+       "pim": 2,
+       "hits": 2,
+       "boxLeft": 60
+      }
+     },
+     {
+      "name": "Anthony Stolarz",
+      "id": "15",
+      "teamId": "21",
+      "team": "TOR",
+      "pos": "G",
+      "stats": {
+       "toi": 1680,
+       "sa": 18,
+       "ga": 1,
+       "sv": 17
+      }
+     }
+    ],
+    "dst": [],
+    "injuries": [],
+    "pp": "6"
+   }
+  },
+  {
+   "id": "702",
+   "date": "2026-12-11T15:33:29.420Z",
+   "state": "post",
+   "period": 4,
+   "clock": "0:00",
+   "clockSec": 0,
+   "half": false,
+   "home": {
+    "id": "20",
+    "abbr": "TBL",
+    "name": "Lightning",
+    "score": 2
+   },
+   "away": {
+    "id": "13",
+    "abbr": "NYR",
+    "name": "Rangers",
+    "score": 3
+   },
+   "poss": null,
+   "down": "",
+   "detail": {
+    "players": [
+     {
+      "name": "Artemi Panarin",
+      "id": "20",
+      "teamId": "13",
+      "team": "NYR",
+      "pos": "LW",
+      "stats": {
+       "hG": 1,
+       "hA": 2,
+       "sog": 4,
+       "toi": 1260,
+       "hits": 2
+      }
+     },
+     {
+      "name": "Igor Shesterkin",
+      "id": "25",
+      "teamId": "13",
+      "team": "NYR",
+      "pos": "G",
+      "stats": {
+       "toi": 3840,
+       "sa": 32,
+       "ga": 2,
+       "sv": 30,
+       "gW": 1
+      }
+     },
+     {
+      "name": "Nikita Kucherov",
+      "id": "30",
+      "teamId": "20",
+      "team": "TBL",
+      "pos": "RW",
+      "stats": {
+       "hG": 1,
+       "hA": 1,
+       "sog": 6,
+       "toi": 1320,
+       "hits": 2
+      }
+     },
+     {
+      "name": "Andrei Vasilevskiy",
+      "id": "35",
+      "teamId": "20",
+      "team": "TBL",
+      "pos": "G",
+      "stats": {
+       "toi": 3790,
+       "sa": 30,
+       "ga": 3,
+       "sv": 27,
+       "gOTL": 1
+      }
+     }
+    ],
+    "dst": [],
+    "injuries": [],
+    "pp": null
+   }
+  }
+ ]
+}
