@@ -1,0 +1,12 @@
+# Known issues
+
+| # | Severity | Issue | Status |
+|---|---|---|---|
+| 1 | Medium | On a 4×-throttled CPU, importing 100k entries still freezes the screen for up to 1.4 s (250k: 3.6 s) while ranks are first computed and the contest is saved. | Open. Plan: compute ranks in the worker and save the contest from a worker. |
+| 2 | Medium | The win/cash simulation takes ~3 s of CPU at 100k entries (now in 30 ms slices, so the screen stays usable, but results arrive later). | Open. Plan: move it to a worker with typed arrays. |
+| 3 | Low | The summary card doesn't redraw while the username box has focus, so a tap right after typing can be swallowed. | Open (pre-existing). |
+| 4 | Low | Contests from STAT-API's live file have no live per-entry payouts; Sweatboard uses the "places paid" setting for the cash line. | Open. Plan: use `/payouts` ladder when imported automatically. |
+| 5 | Info | Tag push (`git push --tags`) is refused by this environment's Git proxy; restore point is a branch instead. | Worked around. |
+| 6 | Fixed | Merging a DraftKings file into a STAT-API snapshot reported hundreds of fake late swaps (slot order differs). | Fixed: match by slot type and player. |
+| 7 | Fixed | Merging a DraftKings file replaced the contest's real name with "DK contest …". | Fixed. |
+| 8 | Fixed | Parallel lookups on the server overwrote each other's usage counts. | Fixed: per-request tally, one write. |

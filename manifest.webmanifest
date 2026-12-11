@@ -1,0 +1,26 @@
+{
+  "name": "Sweatboard",
+  "short_name": "Sweatboard",
+  "description": "Live DraftKings and FanDuel scoring, contest tracking and props.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0e0c",
+  "theme_color": "#0b0e0c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [{"name": "file", "accept": [".csv", ".zip", ".json", "text/csv", "text/plain", "application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream"]}]
+    }
+  },
+  "file_handlers": [
+    {"action": "./", "accept": {"text/csv": [".csv"], "application/zip": [".zip"]}}
+  ]
+}

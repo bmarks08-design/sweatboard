@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sweatboard</title>
 <meta name="claude:search" content="A live NFL fantasy scoring tracker for daily fantasy players. Every player shows current DraftKings and FanDuel points, targets, team, game clock and whether their team has the ball, on classic, showdown or single-game slates; star players, track props with a live chance of hitting, and upload lineups or a DraftKings contest file to see your ownership against the field, your chance to win or cash, and who to root for or against. A mobile scoreboard in DraftKings green and orange or FanDuel blue and white.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0e0c">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -181,6 +184,13 @@ footer{padding:4px 18px 40px;font-size:12px;color:var(--muted);text-align:center
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sheet .acts{margin-top:6px}
 .filebtn{position:relative;overflow:hidden;display:inline-grid;place-items:center}
+.stepc{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:0 0 14px}.stepc>b{width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--brandInk);display:grid;place-items:center;font-size:14px}
+.stepc h4,.clib h4,.impauto h4{margin:2px 0 4px;font-size:15px}.stepc p{margin:0 0 8px;font-size:14px}.stepc details{font-size:13px;color:var(--muted);margin-top:8px}.stepc summary{cursor:pointer;font-weight:600}.stepc ul{margin:6px 0 0;padding-left:18px}
+a.btn{display:inline-grid;place-items:center;text-decoration:none;color:var(--ink)}
+.clib{margin:0 0 14px}.cl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.cl span{min-width:0}.cl small{display:block;color:var(--muted);font-size:12px}.btn.sm{height:32px;font-size:13px;padding:0 10px}
+.impauto{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}.ar{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.ar small{display:block;color:var(--muted)}
+.cbar{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}.cbar button{flex:none;height:30px;padding:0 10px;border-radius:15px;background:var(--chip);border:0;font-size:13px;font-weight:600;color:var(--ink);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cbar button.on{background:var(--brand);color:var(--brandInk)}
+.dstat{font-size:12px;color:var(--muted);margin:-4px 0 10px}.dstat b{color:var(--mid);font-weight:600}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .names{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
 .names button{font-size:13px;height:32px;padding:0 10px;border-radius:16px;background:var(--chip)}
@@ -209,7 +219,7 @@ footer{padding:4px 18px 40px;font-size:12px;color:var(--muted);text-align:center
  <div class="strip" id="strip"></div>
  <div class="tools" id="tools">
   <div id="chips" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"></div>
-  <button class="upl" id="uplBtn">Upload DK file</button>
+  <button class="upl" id="uplBtn">Import</button>
   <input class="search" id="q" type="search" placeholder="Search any player" autocomplete="off" aria-label="Search players">
  </div>
  <div id="banner"></div>
@@ -235,8 +245,9 @@ const MULT=sl=>sl==='CPT'?1.5:sl==='MVP'?(NBA||MLB?2:1.5):sl==='STAR'?1.5:sl==='
 const fmt=x=>(Math.round(x*10)/10).toFixed(1);
 
 const S={follow:new Set(LS.get(SK('follow'),[])),site:LS.get('site','dk'),mode:LS.get('mode','dfs'),filter:'all',game:null,day:null,q:'',src:'',
- stars:new Set(LS.get(SK('stars'),[])),props:{},open:new Set(),openE:new Set(),contest:null,lu:null,myE:[],exp:new Map(),expN:new Map(),fromC:false,mySite:'dk',upTab:'lu',paid:LS.get('paid',.2),simAt:0,simDirty:true,rootMap:new Map(),slate:LS.get(SK('slate'),'main'),user:LS.get('user',''),
+ stars:new Set(LS.get(SK('stars'),[])),props:{},open:new Set(),openE:new Set(),contest:null,lu:null,myE:[],exp:new Map(),expN:new Map(),fromC:false,mySite:'dk',upTab:'c',paid:LS.get('paid',.2),simAt:0,simDirty:true,rootMap:new Map(),slate:LS.get(SK('slate'),'main'),user:LS.get('user',''),fdUser:LS.get('fdUser',''),users:LS.get('users',[]),lib:[],cur:LS.get(SK('cur'),''),backend:LS.get('backend',''),
  proxy:LS.get('proxy',''),api:LS.get('api',''),games:[],gm:new Map(),players:new Map(),inj:new Map(),updated:null,msg:'',prev:new Map(),showAllE:false};
+window.SB={get S(){return S},setMine:()=>setMine(),render:()=>render(),loadData:(r,v)=>loadData(r,v),parseAny:(t,n)=>parseAny(t,n),runSim:()=>runSim(),liveContest:()=>liveContest()};/* test hook */
 
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.9z" fill="currentColor"/></svg>';
 const STAR_O='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -780,16 +791,19 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
  if(f||row.length){row.push(f);rows.push(row)}return rows}
 const SLOTS=MLB?/(?:^|\s+)(CPT|P|C|1B|2B|3B|SS|OF|UTIL)\s+/:NHL?/(?:^|\s+)(CPT|C|W|D|G|UTIL|FLEX)\s+/:NBA?/(?:^|\s+)(CPT|PG|SG|SF|PF|C|G|F|UTIL)\s+/:CFB?/(?:^|\s+)(CPT|QB|RB|WR|SUPER FLEX|SUPERFLEX|S-FLEX|SFLEX|FLEX|UTIL)\s+/:/(?:^|\s+)(CPT|QB|RB|WR|TE|FLEX|DST|K)\s+/;
-function parseLineup(s){const parts=String(s).trim().split(SLOTS),out=[];for(let i=1;i<parts.length;i+=2){const name=(parts[i+1]||'').trim();if(/^locked$/i.test(name))out.push({slot:parts[i],name:'',locked:1});else if(name)out.push({slot:parts[i],name})}return out}
+/* Identical roster spots share one object: a 100,000-entry contest has only a few hundred distinct spots, so copies are cheap. */
+const LUI=new Map();function luItem(slot,name,pos){const k=slot+'|'+(name||'');let o=LUI.get(k);if(!o){o=name?(pos?{slot,name,pos}:{slot,name}):{slot,name:'',locked:1};LUI.set(k,o)}return o}
+function parseLineup(s){const parts=String(s).trim().split(SLOTS),out=[];for(let i=1;i<parts.length;i+=2){const name=(parts[i+1]||'').trim();if(/^locked$/i.test(name))out.push(luItem(parts[i],''));else if(name)out.push(luItem(parts[i],name))}return out}
 function parseFile(text){const rows=parseCSV(text.replace(/^﻿/,''));if(!rows.length)throw new Error('That file looks empty.');
  const h=rows[0].map(x=>x.trim());const ix=n=>h.indexOf(n);
- if(ix('EntryName')>=0&&ix('Lineup')>=0){const iN=ix('EntryName'),iL=ix('Lineup'),iR=ix('Rank'),iP=ix('Points'),iPl=ix('Player'),iRp=ix('Roster Position'),iD=ix('%Drafted'),iF=ix('FPTS'),iT=ix('TimeRemaining');
+ if(ix('EntryName')>=0&&ix('Lineup')>=0){const iE=ix('EntryId'),iN=ix('EntryName'),iL=ix('Lineup'),iR=ix('Rank'),iP=ix('Points'),iPl=ix('Player'),iRp=ix('Roster Position'),iD=ix('%Drafted'),iF=ix('FPTS'),iT=ix('TimeRemaining');
   const entries=[],own={};
   for(let r=1;r<rows.length;r++){const x=rows[r];if(!x||x.length<3)continue;
    if(iPl>=0&&x[iPl]&&x[iPl].trim()){const nm=x[iPl].trim(),rp=(x[iRp]||'').trim(),pct=parseFloat(x[iD])||0;const o=own[nm]||(own[nm]={pos:'',field:0,cpt:0});if(iF>=0&&x[iF]!=='')o.fp=parseFloat(x[iF])||0;if(rp==='CPT')o.cpt+=pct;else{o.field+=pct;if(!(CBB?/^(UTIL)$/:NBA?/^(FLEX|UTIL|G|F)$/:/^(FLEX|UTIL|C\/1B|SUPER ?FLEX|S-?FLEX)$/).test(rp)||!o.pos)o.pos=rp}}
-   if(x[iL]&&x[iN]){const lu=parseLineup(x[iL]);if(lu.length)entries.push({name:x[iN].trim(),rank:+x[iR]||0,pts0:+x[iP]||0,pmr:iT>=0&&x[iT]!==''?+x[iT]:null,lu})}}
+   if(x[iL]&&x[iN]){const lu=parseLineup(x[iL]);if(lu.length)entries.push({id:iE>=0&&x[iE]?String(x[iE]).trim():'',name:x[iN].trim(),rank:+x[iR]||0,pts0:+x[iP]||0,pmr:iT>=0&&x[iT]!==''?+x[iT]:null,lu})}}
   if(!entries.length)throw new Error('No lineups found. Is this the contest standings file from DraftKings?');
-  return {kind:'dk',entries,own}}
+  return {kind:'dk',site:'dk',src:'file',readAt:null,entries,own,partial:entries.some(e=>e.lu.some(x=>x.locked))}}
+ if(ix('entry_id')>=0&&ix('username')>=0&&ix('points')>=0)return parseStatCSV(rows,h);
  const lf=parseLineupFile(rows);if(lf&&lf.entries.length)return lf;
  const skip=/^(entry|contest|fee|id|qb|rb|wr|te|flex|dst|def|d|k|superflex|instructions?)$/i,entries=[];
  rows.forEach((x,ri)=>{if(!ri&&x.some(c=>/qb|entry/i.test(c)))return;const names=[];
@@ -805,16 +819,78 @@ function parseLineupFile(rows){const ids=new Map();
  const hi=rows.findIndex(r=>r.filter(c=>slotOf(c)).length>=3);if(hi<0)return null;
  const h=rows[hi],cols=[];for(let i=0;i<h.length;i++){const s=slotOf(h[i]);if(s)cols.push([i,s]);else if(cols.length&&!String(h[i]).trim())break}
  const fd=h.some(c=>/entry_id|contest_id/i.test(c))||cols.some(([,s])=>s==='MVP');
- const entries=[];for(let r=hi+1;r<rows.length;r++){const x=rows[r]||[],lu=[];for(const [i,s] of cols){const n=cellName(x[i]);if(n)lu.push({slot:s,name:n})}if(lu.length>=3)entries.push({name:'Lineup '+(entries.length+1),rank:0,pts0:0,lu})}
+ const entries=[];for(let r=hi+1;r<rows.length;r++){const x=rows[r]||[],lu=[];for(const [i,s] of cols){const n=cellName(x[i]);if(n)lu.push(luItem(s,n))}if(lu.length>=3)entries.push({name:'Lineup '+(entries.length+1),rank:0,pts0:0,lu})}
  return {kind:'list',site:fd?'fd':'dk',entries,own:{}}}
+/* Contest files from STAT-API (its JSON download or its CSV export). Hidden spots stay hidden, never zero. */
+const SLOTFIX=s=>{s=String(s||'').toUpperCase().replace(/\d+$/,'');return s==='MVP'||s==='CPT'||s==='STAR'||s==='PRO'?s:slotOf(s)||s};
+function ownFromEntries(entries,total){const own={};for(const e of entries)for(const x of e.lu){if(x.locked||!x.name)continue;const o=own[x.name]||(own[x.name]={pos:x.pos||'',field:0,cpt:0});if(MULT(x.slot)>1&&!/^(PRO)$/.test(x.slot))o.cpt++;else o.field++}
+ for(const o of Object.values(own)){o.field=o.field/total*100;o.cpt=o.cpt/total*100}return own}
+function parseStatApi(j){const c=j.contest||{},pm=new Map((j.player_pool||[]).map(p=>[p.id,p])),slots=(c.slots||[]).map(SLOTFIX);
+ if(!Array.isArray(j.lineups))throw new Error('That file has no lineups in it.');
+ const site=/fan/i.test(c.operator||'')?'fd':'dk';
+ const entries=j.lineups.map(l=>({id:String(l.entry_id||''),name:String(l.username||''),rank:+l.rank||0,pts0:+l.points||0,pmr:null,
+  lu:slots.map((sl,i)=>{const p=pm.get((l.slots||[])[i]);return p?luItem(sl,p.name,p.position):luItem(sl,'')})}));
+ const total=+c.total_entries||entries.length,own=ownFromEntries(entries,total);
+ for(const p of pm.values()){const o=own[p.name];if(o&&p.fantasy_points!=null)o.fp=+p.fantasy_points}
+ return {kind:'dk',site,cid:String(c.id||''),name:c.name||'',fee:c.entry_fee_cents!=null?c.entry_fee_cents/100:null,total,paid:c.paid_places||null,src:'statapi',
+  readAt:c.live&&c.live.read_at||null,final:!c.live&&!c.partial_lineups_count,sampled:!!c.is_sampled&&(c.sampled_lineups_count||0)<total,
+  partial:entries.some(e=>e.lu.some(x=>x.locked)),entries,own,ownCalc:true}}
+function parseStatCSV(rows,h){const ix=n=>h.indexOf(n),iU=ix('username'),iId=ix('entry_id'),iR=ix('rank'),iP=ix('points'),iC=ix('contest_id'),iN=ix('contest_name'),iO=ix('operator'),iF=ix('entry_fee');
+ const cols=[];h.forEach((x,i)=>{if(i>iP+1&&i<iId){const sl=SLOTFIX(x);if(sl)cols.push([i,sl])}});
+ const entries=[];for(let r=1;r<rows.length;r++){const x=rows[r];if(!x||x.length<cols.length)continue;
+  entries.push({id:String(x[iId]||''),name:String(x[iU]||''),rank:+x[iR]||0,pts0:+x[iP]||0,pmr:null,lu:cols.map(([i,sl])=>{const v=String(x[i]||'').trim();if(!v||/^locked$/i.test(v))return luItem(sl,'');return luItem(sl,v.replace(/\s*\(id:.*\)\s*$/,'').trim())})})}
+ if(!entries.length)throw new Error('No lineups found in that file.');
+ const f=rows[1]||[];
+ return {kind:'dk',site:/fan/i.test(f[iO]||'')?'fd':'dk',cid:String(f[iC]||''),name:f[iN]||'',fee:iF>=0?+f[iF]||null:null,total:entries.length,src:'statapi',partial:entries.some(e=>e.lu.some(x=>x.locked)),entries,own:ownFromEntries(entries,entries.length),ownCalc:true}}
+/* ---------- contest library: many contests, kept on this device ---------- */
+const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no storage'));const r=indexedDB.open('sweatboard',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');v==null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error)})}};
+const slim=c=>{const m=new Map(),it=x=>{const k=x.slot+'|'+x.name;let o=m.get(k);if(!o){o=x.locked?{slot:x.slot,name:'',locked:1}:{slot:x.slot,name:x.name};m.set(k,o)}return o};
+ return {...c,my:undefined,ownK:undefined,sim:undefined,entries:c.entries.map(e=>({id:e.id,name:e.name,rank:e.rank,pts0:e.pts0,pmr:e.pmr,lu:e.lu.map(it)}))}};
+let libSaving=null;function saveLib(){clearTimeout(libSaving);libSaving=setTimeout(()=>IDB.set(SK('lib'),S.lib.map(slim)).catch(()=>{S.msg='This browser wouldn\'t let Sweatboard keep your contests, so you\'ll need to import them again after a reload.';render()}),300)}
+function shortC(c){const n=String(c.name||'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s*\((?:Thu|Fri|Sat|Sun|Mon|Tue|Wed)[^)]*\)/g,'').trim();return n||('Contest '+(S.lib.indexOf(c)+1))}
+function sameContest(raw){if(raw.cid){const a=S.lib.find(c=>c.cid===raw.cid&&(c.site||'dk')===(raw.site||'dk'));if(a)return a}
+ const ids=raw.entries.slice(0,300).map(e=>e.id).filter(Boolean);if(ids.length<5)return null;
+ return S.lib.find(c=>{const set=new Set(c.entries.map(e=>e.id));return ids.filter(i=>set.has(i)).length>=ids.length*.6})||null}
+/* Merge a newer snapshot into a contest we already have. Entries line up by DraftKings entry ID. Known players are never
+   replaced by hidden ones; newly revealed spots fill in; a different revealed player in the same spot is a late swap. */
+function mergeContest(old,nw){const key=(e,i)=>e.id||e.name+'#'+i,by=new Map();old.entries.forEach((e,i)=>by.set(key(e,i),e));
+ let added=0,revealed=0,swapped=0,moved=0;const seen=new Set();
+ const out=nw.entries.map((e,i)=>{const k=key(e,i);if(seen.has(k))return null;seen.add(k);const o=by.get(k);if(!o){added++;return e}
+  by.delete(k);if(o.pts0!==e.pts0||o.rank!==e.rank)moved++;
+  const nn=new Set(e.lu.filter(x=>!x.locked).map(x=>x.name)),pool=o.lu.filter(x=>!x.locked&&!nn.has(x.name)),oldHidden=o.lu.filter(x=>x.locked).length;
+  const lu=e.lu.map(x=>{if(!x.locked)return x;const i=pool.findIndex(y=>y.slot===x.slot);return i>=0?pool.splice(i,1)[0]:x});
+  revealed+=Math.max(0,oldHidden-lu.filter(x=>x.locked).length);swapped+=pool.length;
+  return {...e,lu}}).filter(Boolean);
+ const kept=[...by.values()];out.push(...kept);
+ const own={...old.own};for(const [n,o] of Object.entries(nw.own||{}))own[n]=o;
+ const m={...old,...nw,key:old.key,added:old.added,name:nw.nameGuess&&old.name?old.name:nw.name,nameGuess:nw.nameGuess&&old.nameGuess,fee:nw.fee??old.fee,total:Math.max(nw.total||0,old.total||0)||undefined,paid:nw.paid??old.paid,autoId:old.autoId||nw.autoId,entries:out,own,snap:(old.snap||1)+1,
+  hist:[...(old.hist||[]),{at:Date.now(),n:nw.entries.length,revealed,swapped,added,moved}].slice(-30)};
+ m.partial=out.some(e=>e.lu.some(x=>x.locked));
+ const parts=[revealed&&revealed.toLocaleString()+' hidden spots filled in',swapped&&swapped+' late swaps',added&&added.toLocaleString()+' new entries',kept.length&&kept.length.toLocaleString()+' entries not in the new file were kept'].filter(Boolean);
+ m.note=parts.length?'Contest updated: '+parts.join(', ')+'.':moved?'Contest updated with the latest points.':'You already had this exact file, so nothing changed.';
+ return m}
+function ckey(raw){return (raw.site||'dk')+':'+(raw.cid||('f'+Date.now().toString(36)))}
+function activate(){const raw=S.cur==='all'&&S.lib.length>1?null:S.lib.find(c=>c.key===S.cur)||S.lib[S.lib.length-1]||null;
+ S.contest=raw?Object.assign(raw,{my:[],ownK:new Map()}):null;if(raw)S.cur=raw.key;else if(!S.lib.length)S.cur='';LS.set(SK('cur'),S.cur);S.simDirty=true}
+function rememberUser(u){u=String(u||'').trim();if(!u)return;S.users=[u,...S.users.filter(x=>x.toLowerCase()!==u.toLowerCase())].slice(0,6);LS.set('users',S.users)}
+/* Pick the username automatically: the saved one, or any name you've used before that's in this file. */
+function autoUser(raw){const names=new Set(raw.entries.map(e=>baseName(e.name).toLowerCase()));const has=u=>u&&names.has(u.trim().toLowerCase());
+ if(has(S.user))return;const u=S.users.find(has);if(u){S.user=u;LS.set('user',u)}}
 function loadData(raw,save){
- if(raw.kind==='dk'){S.contest={...raw,my:[],ownK:new Map()};if(save&&!LS.set(SK('contest'),raw))S.msg='Contest loaded. It\'s too big to keep after a reload, so you\'ll need to upload it again next time.'}
+ if(raw.kind==='dk'){raw.site=raw.site||'dk';autoUser(raw);const same=sameContest(raw);let c;
+  if(same){c=mergeContest(same,raw);S.lib[S.lib.indexOf(same)]=c;S.msg=c.note}
+  else{c={...raw,key:ckey(raw),added:Date.now(),at:Date.now(),snap:1,hist:[{at:Date.now(),n:raw.entries.length}]};S.lib.push(c)}
+  c.at=Date.now();S.cur=c.key;activate();if(save)saveLib()}
  else{S.lu=raw;if(save)LS.set(SK('lineups'),raw)}
  reMatchContest();setMine();autoSlate(raw);S.simDirty=true}
 function autoSlate(raw){if(!raw.entries.some(e=>e.lu.some(x=>MULT(x.slot)>1)))return;S.slate='sd';LS.set(SK('slate'),'sd');
  const cnt=new Map();raw.entries.slice(0,500).forEach(e=>e.lu.forEach(x=>{const p=S.players.get(x.k);if(p&&p.gameId)cnt.set(p.gameId,(cnt.get(p.gameId)||0)+1)}));
  const best=[...cnt].sort((a,b)=>b[1]-a[1])[0];if(best)S.game=best[0]}
-function reMatchContest(){const sets=[S.contest,S.lu].filter(Boolean);
+function portE(){if(!(S.cur==='all'&&S.lib.length>1))return null;const out=[],u=S.user.trim().toLowerCase();if(!u)return out;
+ for(const c of S.lib)for(const e of c.entries)if(baseName(e.name).toLowerCase()===u){e.cn=shortC(c);e.cs=c.site||'dk';out.push(e)}return out}
+function reMatchContest(){const pe=portE();const sets=[S.contest,S.lu,pe&&{entries:pe}].filter(Boolean);
  for(const c of sets){if(c.kind==='dk'){c.ownK=new Map();for(const [nm,o] of Object.entries(c.own)){const k=matchKey(nm);c.ownK.set(k,o);if(!S.players.has(k)){const p=up(nm,{pos:o.pos==='DST'?'DST':(o.pos||'')});if(p)p.ph=true}}}
   for(const e of c.entries)for(const x of e.lu){if(x.locked){x.k=null;continue}x.k=matchKey(x.name);if(!S.players.has(x.k)){const p=up(x.name,{pos:(MLB?/^(P|C|1B|2B|3B|SS|OF)$/:NHL?/^(C|W|D|G)$/:/^(QB|RB|WR|TE|DST|K|PG|SG|SF|PF|C)$/).test(x.slot)?x.slot:''});if(p)p.ph=true}}
   if(c.kind==='dk'){for(const [k,o] of c.ownK){const p=S.players.get(k);if(p&&o.fp!=null)p.fileFp=o.fp;if(p&&!p.pos&&o.pos)p.pos=o.pos}
@@ -824,12 +900,13 @@ function reMatchContest(){const sets=[S.contest,S.lu].filter(Boolean);
 function baseName(n){return n.replace(/\s*\(\d+\/\d+\)\s*$/,'').trim()}
 function setMine(){const c=S.contest,u=S.user.trim().toLowerCase();
  if(c){c.entries.forEach(e=>e.mine=!!u&&baseName(e.name).toLowerCase()===u);c.my=c.entries.filter(e=>e.mine)}
- S.fromC=!!(c&&c.my.length);S.myE=S.fromC?c.my:S.lu?S.lu.entries:[];S.mySite=S.fromC?'dk':S.lu?S.lu.site:S.site;
+ const pe=portE();S.fromC=!!(c&&c.my.length);S.myE=S.fromC?c.my:pe&&pe.length?pe:S.lu?S.lu.entries:[];S.mySite=S.fromC?(c.site||'dk'):pe&&pe.length?'dk':S.lu?S.lu.site:S.site;
  S.exp=new Map();S.expN=new Map();S.myE.forEach(e=>new Set(e.lu.map(x=>x.k).filter(Boolean)).forEach(k=>S.expN.set(k,(S.expN.get(k)||0)+1)));for(const [k,v] of S.expN)S.exp.set(k,v/S.myE.length)}
 function liveContest(){const pm={dk:new Map(),fd:new Map()};for(const p of S.players.values()){pm.dk.set(p.key,pts(p,'dk'));pm.fd.set(p.key,pts(p,'fd'))}
  const tot=(e,site)=>{let t=0;for(const x of e.lu)t+=(pm[site].get(x.k)||0)*MULT(x.slot);return r2(t)};
  if(S.lu)for(const e of S.lu.entries)e.live=tot(e,S.lu.site);
- const c=S.contest;if(!c)return;for(const e of c.entries)e.live=tot(e,'dk');
+ if(!S.contest&&S.myE.length&&S.myE[0].cn)for(const e of S.myE)e.live=tot(e,e.cs||'dk');
+ const c=S.contest;if(!c)return;for(const e of c.entries)e.live=tot(e,c.site||'dk');
  const s=[...c.entries].sort((a,b)=>b.live-a.live);s.forEach((e,i)=>e.lr=i&&e.live===s[i-1].live?s[i-1].lr:i+1)}
 /* ---------- win outlook (Monte Carlo of the rest of the slate) ---------- */
 const POSB=CFB?{QB:22,RB:15,WR:13.5}:CBB?{G:27,F:27}:MLB?{P:15,C:6.5,'1B':8,'2B':7.5,'3B':7.5,SS:7.5,OF:8,DH:8}:NHL?{C:10,W:9.5,D:8,G:12}:NBA?{PG:30,SG:26,SF:27,PF:28,C:30,G:28,F:27}:{QB:19,RB:13,WR:12,TE:8.5,DST:7,K:8};
@@ -840,23 +917,26 @@ function projRem(p){if(!p)return {mu:0,sd:0,r:0};const g=S.gm.get(p.gameId);cons
  const cur=pts(p,'dk'),e=1-r;const pace=e>.08?cur/e:base;const w=Math.min(.6,e*.6);const full=w*pace+(1-w)*base;
  const iq=(!g||g.state==='pre')?(/doubtful/i.test(inj)?.25:/questionable/i.test(inj)?.9:1):1;
  return {mu:Math.max(0,full*r)*iq,sd:.75*base*Math.sqrt(r)*iq,r}}
-function runSim(){const c=S.contest;S.simAt=Date.now();S.simDirty=false;if(!c||!c.my.length){if(c)c.sim=null;return}
+/* The simulation runs in short slices (about 30 ms each) so scrolling and taps stay smooth on big contests. */
+let simBusy=false;const SIM_ABORT={};
+async function runSim(){const c=S.contest;S.simAt=Date.now();S.simDirty=false;if(!c||!c.my.length){if(c)c.sim=null;return}
+ let ts=performance.now();const Y=async()=>{if(performance.now()-ts>30){await new Promise(r=>setTimeout(r,0));ts=performance.now();if(S.contest!==c)throw SIM_ABORT}};
  const E=c.entries,N=E.length;E.forEach((e,i)=>e.i=i);
  const kix=new Map(),pl=[];
  for(const e of E)for(const x of e.lu)if(x.k&&!kix.has(x.k)){kix.set(x.k,pl.length);const p=S.players.get(x.k);const pr=projRem(p);const g=p&&S.gm.get(p.gameId);
   let opp='';if(g&&p)opp=p.teamId===g.home.id?g.away.abbr:g.home.abbr;pl.push({k:x.k,p,...pr,team:p?p.team:'',dst:!!p&&(p.pos==='DST'||(NHL&&p.pos==='G')||(MLB&&p.pos==='P')),opp})}
  const P=pl.length,mean=new Float64Array(N),sd=new Float64Array(N),idx=E.map(e=>e.lu.filter(x=>x.k).map(x=>[kix.get(x.k),MULT(x.slot)]));
  const LB=CFB?{QB:22,RB:15,WR:13.5,FLEX:14,SFLEX:18,CPT:20}:CBB?{G:27,F:27,UTIL:27,CPT:40}:MLB?{P:15,C:6.5,'1B':8,'2B':7.5,'3B':7.5,SS:7.5,OF:8,UTIL:8,'C/1B':7,CPT:12}:NHL?{C:10,W:9.5,D:8,G:12,UTIL:9.5,FLEX:9.5,CPT:15}:NBA?{PG:30,SG:27,SF:27,PF:28,C:30,G:28,F:28,UTIL:28,CPT:45}:{QB:19,RB:13,WR:12,TE:8.5,FLEX:11.5,DST:7,K:8,CPT:18},lockM=new Float64Array(N),lockS=new Float64Array(N);let hidden=0,slots=0;
- E.forEach((e,i)=>{let m=0,v=0;for(const x of e.lu){slots++;if(x.locked){hidden++;const b=LB[x.slot]||(NBA?28:11);m+=b;v+=(.75*b)**2}}lockM[i]=m;lockS[i]=Math.sqrt(v)});
- for(let i=0;i<N;i++){let m=E[i].live+lockM[i],v=lockS[i]**2;for(const [j,mu] of idx[i]){m+=pl[j].mu*mu;v+=(pl[j].sd*mu)**2}mean[i]=m;sd[i]=Math.sqrt(v)}
+ for(let i=0;i<N;i++){const e=E[i];let m=0,v=0;for(const x of e.lu){slots++;if(x.locked){hidden++;const b=LB[x.slot]||(NBA?28:11);m+=b;v+=(.75*b)**2}}lockM[i]=m;lockS[i]=Math.sqrt(v);if(!(i&4095))await Y()}
+ for(let i=0;i<N;i++){let m=E[i].live+lockM[i],v=lockS[i]**2;for(const [j,mu] of idx[i]){m+=pl[j].mu*mu;v+=(pl[j].sd*mu)**2}mean[i]=m;sd[i]=Math.sqrt(v);if(!(i&4095))await Y()}
  const paidN=Math.max(1,Math.round(N*S.paid));let lo=Infinity,hi=-Infinity;for(let i=0;i<N;i++){lo=Math.min(lo,mean[i]-4*sd[i]-1);hi=Math.max(hi,mean[i]+4*sd[i]+1)}
- for(let it=0;it<40;it++){const x=(lo+hi)/2;let n=0;for(let i=0;i<N;i++)n+=sd[i]>0?1-Phi((x-mean[i])/sd[i]):(mean[i]>x?1:0);if(n>paidN)lo=x;else hi=x}
+ for(let it=0;it<40;it++){await Y();const x=(lo+hi)/2;let n=0;for(let i=0;i<N;i++)n+=sd[i]>0?1-Phi((x-mean[i])/sd[i]):(mean[i]>x?1:0);if(n>paidN)lo=x;else hi=x}
  const cashLine=(lo+hi)/2;
  const order=[...Array(N).keys()].sort((a,b)=>(mean[b]+2.5*sd[b])-(mean[a]+2.5*sd[a]));const cand=new Set(order.slice(0,1500));const my=c.my.map(e=>e.i);my.forEach(i=>cand.add(i));const cl=[...cand];
  const teams=[...new Set(pl.flatMap(x=>[x.team,x.opp]).filter(Boolean))],tix=new Map(teams.map((t,i)=>[t,i]));
  const SN=500,d=new Float64Array(P),metric=new Float64Array(SN),zt=new Float64Array(teams.length),wins=new Float64Array(my.length),cash=new Float64Array(my.length),maxes=new Float64Array(SN);
  const tot=new Float64Array(N);
- for(let s=0;s<SN;s++){for(let t=0;t<zt.length;t++)zt[t]=gauss();
+ for(let s=0;s<SN;s++){await Y();for(let t=0;t<zt.length;t++)zt[t]=gauss();
   for(let j=0;j<P;j++){const q=pl[j];if(!q.sd){d[j]=0}else{const f=q.dst?-(zt[tix.get(q.opp)]||0):(zt[tix.get(q.team)]||0);d[j]=Math.max(-2,q.mu+q.sd*(.35*f+.937*gauss()))}}
   let mx=-Infinity,ties=0;for(const i of cl){let t=E[i].live+(lockS[i]?Math.max(0,lockM[i]+lockS[i]*gauss()):0);for(const [j,m] of idx[i])t+=d[j]*m;tot[i]=t;if(t>mx+1e-9){mx=t;ties=1}else if(Math.abs(t-mx)<1e-9)ties++}
   maxes[s]=mx;let m=0;my.forEach((i,k)=>{if(Math.abs(tot[i]-mx)<1e-9){wins[k]+=1/ties;m+=4/ties}if(tot[i]>cashLine){cash[k]++;m++}});metric[s]=m}
@@ -867,7 +947,7 @@ function runSim(){const c=S.contest;S.simAt=Date.now();S.simDirty=false;if(!c||!
  const byLive=[...Array(N).keys()].sort((a,b)=>E[b].live-E[a].live),pos=new Int32Array(N);byLive.forEach((i,r)=>pos[i]=r);
  const mine=new Set(my),remK=pl.map(q=>q.mu+.5*q.sd),agg=new Float64Array(P),aggA=new Float64Array(P),aggC=new Float64Array(P);let wsum=0;
  const sa=new Float64Array(P),sc=new Float64Array(P),mL=new Float64Array(P);
- for(const iL of my){const L=E[iL],remL=mean[iL]-L.live,wL=.05+L.cp+3*L.wp;
+ for(const iL of my){await Y();const L=E[iL],remL=mean[iL]-L.live,wL=.05+L.cp+3*L.wp;
   const A=[];for(let r=pos[iL]-1;r>=0&&A.length<400;r--){const b=byLive[r];if(!mine.has(b))A.push(b)}
   const C=[];for(let r=pos[iL]+1,seen=0;r<N&&C.length<400&&seen<6000;r++,seen++){const b=byLive[r];if(mine.has(b))continue;const gap=L.live-E[b].live;if(gap>160)break;if((mean[b]-E[b].live)+1.5*sd[b]-remL>gap)C.push(b)}
   const touched=new Set();
@@ -904,9 +984,31 @@ function demoContest(){let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/214
  const lines=['Rank,EntryId,EntryName,TimeRemaining,Points,Lineup,,Player,Roster Position,%Drafted,FPTS'];
  rows.forEach((r,i)=>{const o=own[i]||['','',''];lines.push([...r,'',o[0],o[1],o[2],o[0]?0:''].map(q).join(','))});
  return lines.join('\n')}
-async function readUpload(file){let text;
- if(/\.zip$/i.test(file.name)||file.type.includes('zip')){await loadJSZip();const z=await JSZip.loadAsync(file);const f=Object.values(z.files).find(f=>/\.csv$/i.test(f.name));if(!f)throw new Error('No CSV inside that zip.');text=await f.async('string')}
- else text=await file.text();return parseFile(text)}
+async function unzipFirst(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('That zip file looks damaged. Try downloading it again.');let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true);
+ for(let k=0;k<n;k++){const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u.subarray(p+46,p+46+fl));p+=46+fl+xl+cl;if(!/\.(csv|json)$/i.test(name))continue;
+  const ds=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true),data=u.subarray(ds,ds+csz);
+  if(meth===0)return {name,text:new TextDecoder().decode(data)};if(meth!==8||typeof DecompressionStream==='undefined')throw new Error('unsupported');
+  const st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return {name,text:await new Response(st).text()}}
+ throw new Error('No contest file inside that zip.')}
+async function readUpload(file){let text,name=file.name||'';
+ if(/\.zip$/i.test(name)||(file.type||'').includes('zip')){try{const r=await unzipFirst(await file.arrayBuffer());text=r.text;name=name+' '+r.name}catch(e){if(e.message!=='unsupported')throw e;
+  await loadJSZip();const z=await JSZip.loadAsync(file);const f=Object.values(z.files).find(f=>/\.(csv|json)$/i.test(f.name));if(!f)throw new Error('No contest file inside that zip.');text=await f.async('string')}}
+ else text=await file.text();return text.length>1.5e6?parseInWorker(text,name):parseAny(text,name)}
+/* Big contest files are read on a background thread so the screen never freezes. Same parser code, copied into the worker. */
+function parseInWorker(text,name){return new Promise((res)=>{let w;try{
+ const src=[`const PNFL=${PNFL},NFL=${NFL},NBA=${NBA},NHL=${NHL},MLB=${MLB},CFB=${CFB},CBB=${CBB},S={site:${JSON.stringify(S.site)}};const SLOTS=${SLOTS};const SLOTSET=new Set(${JSON.stringify([...SLOTSET])});const MULT=${MULT};const SLOTFIX=${SLOTFIX};`,
+  `const LUI=new Map();`,luItem,parseCSV,parseLineup,slotOf,parseLineupFile,parseFile,parseStatApi,parseStatCSV,ownFromEntries,parseAny,
+  'onmessage=e=>{try{postMessage({ok:parseAny(e.data[0],e.data[1])})}catch(err){postMessage({err:err.message})}}'].map(String).join('\n');
+ w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));}catch(e){return res(parseAny(text,name))}
+ w.onmessage=e=>{w.terminate();if(e.data.err)res(Promise.reject(new Error(e.data.err)));else res(e.data.ok)};
+ w.onerror=e=>{e.preventDefault();w.terminate();try{res(parseAny(text,name))}catch(err){res(Promise.reject(err))}};
+ w.postMessage([text,name])})}
+function parseAny(text,name){text=text.replace(/^\uFEFF/,'');let raw;
+ if(/^\s*[{[]/.test(text)){let j;try{j=JSON.parse(text)}catch(e){throw new Error('That file isn\'t a contest file Sweatboard can read.')}raw=parseStatApi(j.data||j)}
+ else raw=parseFile(text);
+ const m=/contest-standings-(\d+)|contest-(\d+)-lineups/i.exec(name||'');if(m&&!raw.cid&&raw.kind==='dk')raw.cid=m[1]||m[2];if(raw.kind==='dk'&&!raw.name){raw.name=raw.cid?'DK contest '+raw.cid:'';raw.nameGuess=true}return raw}
 function loadJSZip(){return window.JSZip?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=res;s.onerror=()=>rej(new Error('Couldn\'t open the zip here. Unzip it first and upload the CSV inside.'));document.head.appendChild(s)})}
 
 /* ---------- render ---------- */
@@ -917,7 +1019,7 @@ function render(){document.body.dataset.site=S.site;document.body.classList.togg
  const live=S.games.some(g=>g.state==='in');
  $('#src').innerHTML=(S.src==='demo'?'<b>Demo slate</b>':live?'<span class="live-dot"></span><b>Live</b>':'<b>Live feed</b>')+(S.updated?' · '+S.updated.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'}).replace(/\s?[AP]M$/i,''):'');
  if(S.contest||S.lu)liveContest();
- if(S.contest&&S.contest.my.length&&(S.simDirty||Date.now()-S.simAt>(S.contest.entries.length>20000?45000:15000)))try{runSim()}catch(err){console.warn(err)}
+ if(!simBusy&&S.contest&&S.contest.my.length&&(S.simDirty||Date.now()-S.simAt>(S.contest.entries.length>20000?45000:15000))){simBusy=true;runSim().then(()=>{simBusy=false;render()},err=>{simBusy=false;if(err!==SIM_ABORT)console.warn(err);else{S.simDirty=true;render()}})}
  if(!(S.contest&&S.contest.my.length))S.rootMap=new Map();
  if(S.slate==='sd'&&(!S.game||!S.gm.has(S.game))){const dg=dayGames();const g=dg.find(g=>g.state==='in')||dg.find(g=>g.state==='pre')||dg[0];S.game=g?g.id:null}
  const sl=$('#slate');sl.querySelector('[data-slate=main]').textContent=S.site==='dk'?'Classic':'Full slate';sl.querySelector('[data-slate=sd]').textContent=S.site==='dk'?'Showdown':'Single game';sl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.slate===S.slate));
@@ -929,11 +1031,11 @@ function stripGames(){const T=tracked();return T?dayGames().filter(g=>T.has(g.id
 function renderStrip(){const gs=stripGames();
  $('#strip').innerHTML=gs.length?gs.map(g=>{const t=(x,o)=>`<div class="gt${g.state==='post'&&x.score<o.score?' lose':''}"><span>${x.rank?'<small class="rk">'+x.rank+'</small>':''}${esc(x.abbr)}</span><i class="pd${g.state==='in'&&g.poss===x.id?(g.rz?' rz':' has'):''}"></i><span class="sc">${g.state==='pre'?'':x.score}</span></div>`;
   return `<button class="gc${S.game===g.id?' on':''}" data-game="${g.id}" aria-label="${esc(g.away.abbr+' at '+g.home.abbr)}">${t(g.away,g.home)}${t(g.home,g.away)}<div class="gs"><b>${esc(gStat(g))}</b>${g.state==='in'&&g.down?' · '+esc(g.down):''}</div></button>`}).join(''):'<div class="empty" style="padding:8px">No games on the schedule right now.</div>'}
-function renderChips(){const c=S.contest||S.lu;
+function renderChips(){const c=S.contest||S.lu||(S.lib.length&&S.myE.length);
  const f=[['all','All'],['star','★ Starred'+(S.stars.size?' ('+S.stars.size+')':'')]];if(c)f.push(['mine','My lineups'+(S.myE.length?' ('+S.myE.length+')':'')]);
  if(S.filter==='mine'&&!c)S.filter='all';
  $('#chips').innerHTML=f.map(([k,l])=>`<button class="chip${S.filter===k?' on':''}" data-filter="${k}">${l}</button>`).join('')+(COL?`<button class="chip" data-act="games">Games (${stripGames().length})</button>`:'');
- $('#uplBtn').textContent=c?'My files':'Upload'}
+ $('#uplBtn').textContent=c||S.lib.length?'Contests':'Import'}
 function renderBanner(){$('#banner').innerHTML=S.msg?`<div class="banner"><span>${esc(S.msg)}</span>${S.src==='demo'?'<button data-act="retry">Try live</button>':''}</div>`:''}
 function visible(){const q=norm(S.q);const ids=new Set((q?dayGames():stripGames()).map(g=>g.id));const c=S.contest;
  return [...S.players.values()].filter(p=>{
@@ -955,7 +1057,7 @@ function outlook(c,my){const m=c.sim,best=my[0];const need=Math.max(0,m.projWin-
   <div class="kpis"><div class="kpi"><b>${pc(m.anyWin)}</b><span>Chance you take 1st</span></div><div class="kpi"><b>${r1(m.cashExp)}</b><span>Lineups likely to cash</span></div><div class="kpi"><b>${fmt(m.projWin)}</b><span>Likely winning score</span></div><div class="kpi"><b>+${fmt(need)}</b><span>Your best needs to win</span></div></div>
   <p>Your best lineup needs about <b>${fmt(need)}</b> more points to win${needC>0?` and <b>${fmt(needC)}</b> more to cash`:' and is above the projected cash line'}. Projected cash line: ${fmt(m.cashLine)}.</p>
   <div class="sel"><label for="paidSel">Places paid</label><select id="paidSel">${opts.map(([v,l])=>`<option value="${v}"${Math.abs(v-S.paid)<1e-9?' selected':''}>${l}</option>`).join('')}</select><span>${m.paidN.toLocaleString()} places</span></div>
-  ${m.hidden>.02?`<p class="note" style="margin:10px 0 0">${Math.round(m.hidden*100)}% of the field's roster spots are still hidden, because DraftKings doesn't show players until their games start. Hidden spots are counted as average players with their whole game left. Download the file again after later games kick off for a sharper read.</p>`:''}
+  ${m.hidden>.02?`<p class="note" style="margin:10px 0 0">${Math.round(m.hidden*100)}% of the field's roster spots are still hidden, because DraftKings doesn't show players until their games start. Hidden spots are counted as average players with their whole game left. Import a fresh file after later games kick off and Sweatboard will fill them in.</p>`:''}
   <p>Your best lineup has <b>${m.aheadN>=400?'400+':m.aheadN}</b> lineups ahead of it and <b>${m.chaseN>=400?'400+':m.chaseN}</b> close enough behind to pass it.</p>
   ${m.root.length||m.fade.length?`<div class="rt">${rr(m.root,'for','Root for')}${rr(m.fade,'against','Root against')}</div>`:`<p class="note" style="margin:10px 0 0"><b>Nobody to root for or against yet.</b> ${m.hidden>.02?'Every player the field has revealed is finished or barely matters to you. Players in later games are left out until DraftKings shows who owns them. Download the file again after the next kickoff.':'No remaining player swings your lineups much either way.'}</p>`}
   <p>Swing is how many points of ground a player should gain or cost you against the lineups ahead of you and the ones chasing you, based on who owns him and what he has left. It's weighted toward your lineups that can still cash or win.</p>
@@ -965,15 +1067,15 @@ function renderSum(){const el=$('#sum');const c=S.contest;const site=S.site.toUp
   if(!all.length){el.innerHTML=`<div class="sum"><h2>Track your props</h2><p>Add the lines from your book. You'll see how far each player is from the line and their live chance of getting there.</p><div class="acts" style="margin-top:10px"><button class="btn pri" data-act="addprop">+ Add a prop</button></div></div>`;return}
   const hit=all.filter(x=>x.done&&x.pct>=1).length,lost=all.filter(x=>x.done&&x.pct<=0).length,alive=all.length-hit-lost;
   el.innerHTML=`<div class="sum"><h2>${all.length} props tracked</h2><div class="kpis"><div class="kpi"><b class="hit">${hit}</b><span>Hit</span></div><div class="kpi"><b>${alive}</b><span>Still live</span></div><div class="kpi"><b class="cold">${lost}</b><span>Missed</span></div><div class="kpi"><b>${Math.round(all.reduce((s,x)=>s+x.pct,0)/all.length*100)}%</b><span>Avg chance</span></div></div><div class="acts" style="margin-top:10px"><button class="btn pri" data-act="addprop">+ Add a prop</button></div></div>`;return}
- if(S.filter==='mine'&&(c||S.lu)){
-  if(c&&!c.my.length&&!S.lu){el.innerHTML=`<div class="sum"><h2>Which entries are yours?</h2><p>Type your DraftKings username, or tap it below, to separate your lineups from the field.</p><div class="fld" style="margin:10px 0 8px"><input id="userIn" value="${esc(S.user)}" placeholder="DK username" autocomplete="off" aria-label="DraftKings username"></div><div class="names">${topNames().map(([n,k])=>`<button data-user="${esc(n)}">${esc(n)} · ${k}</button>`).join('')}</div></div>`;return}
+ if(S.filter==='mine'&&(c||S.lu||S.myE.length)){
+  if(c&&!c.my.length&&!S.lu){el.innerHTML=`<div class="sum">${cbar()}<h2>Which entries are yours?</h2><p>Type your DraftKings username, or tap it below, to separate your lineups from the field.</p><div class="fld" style="margin:10px 0 8px"><input id="userIn" value="${esc(S.user)}" placeholder="DK username" autocomplete="off" aria-label="DraftKings username"></div><div class="names">${topNames().map(([n,k])=>`<button data-user="${esc(n)}">${esc(n)} · ${k}</button>`).join('')}</div></div>`;return}
   const fc=S.fromC,cs=S.mySite.toUpperCase();const my=[...S.myE].sort((a,b)=>b.live-a.live);const avg=my.reduce((s,e)=>s+e.live,0)/my.length;const show=S.showAllE?my:my.slice(0,5);
-  el.innerHTML=`<div class="sum"><h2>${my.length} lineup${my.length==1?'':'s'}${fc?' in a field of '+c.entries.length.toLocaleString():''}</h2>
+  const port=!fc&&my[0]&&my[0].cn;el.innerHTML=`<div class="sum">${cbar()}<h2>${my.length} lineup${my.length==1?'':'s'}${fc?' in a field of '+c.entries.length.toLocaleString():port?(k=>' across '+k+' contest'+(k==1?'':'s'))(new Set(my.map(e=>e.cn)).size):''}</h2>${fc?dstat(c):''}
    <div class="kpis"><div class="kpi"><b>${fmt(my[0].live)}</b><span>Best (${cs})</span></div><div class="kpi"><b>${fmt(avg)}</b><span>Average</span></div>${fc?`<div class="kpi"><b>${my[0].lr.toLocaleString()}</b><span>Best live rank</span></div>`:''}<div class="kpi"><b>${S.exp.size}</b><span>Players used</span></div></div>
    ${fc&&c.sim?outlook(c,my):''}
-   <div class="ents">${show.map(e=>{const i=S.myE.indexOf(e);const o=S.openE.has(i);return `<button class="ent" data-ent="${i}"><span class="en">${esc(e.name)}</span><span class="ep">${fmt(e.live)}</span><span class="er">${fc?'Rank '+e.lr.toLocaleString()+(e.wp!=null&&c.sim?'<br>'+pc(e.wp)+' win · '+pc(e.cp)+' cash':''):''}</span></button>${o?`<div class="elu">${e.lu.map(x=>{const p=S.players.get(x.k);const v=p?pts(p,S.mySite)*MULT(x.slot):0;return `<span>${esc(x.slot==='CPT'&&S.mySite==='fd'?'MVP':x.slot)}</span><b>${x.locked?'<em style="font-weight:400;color:var(--muted)">Hidden until kickoff</em>':esc(p?p.name:x.name)}</b><span>${fmt(v)}</span>`}).join('')}${fc&&e.aheadN!=null?`<span class="lr">${e.aheadN>=400?'400+':e.aheadN} ahead · ${e.chaseN>=400?'400+':e.chaseN} chasing${c.sim&&e.lr<=c.sim.paidN&&e.cp<.15?'<br>In the money now, but the lineups behind you have more players left, so this lead is likely to shrink.':''}${e.rootL&&e.rootL.length?'<br><b class="hit">Root for:</b> '+e.rootL.map((k=>{const p=S.players.get(k);return esc(p?p.name:k)})).join(', '):''}${e.fadeL&&e.fadeL.length?'<br><b class="cold">Root against:</b> '+e.fadeL.map((k=>{const p=S.players.get(k);return esc(p?p.name:k)})).join(', '):''}</span>`:''}</div>`:''}`}).join('')}</div>
+   <div class="ents">${show.map(e=>{const i=S.myE.indexOf(e);const o=S.openE.has(i);return `<button class="ent" data-ent="${i}"><span class="en">${esc(e.name)}${e.cn&&!fc?'<small style="display:block;color:var(--muted);font-weight:400;font-size:12px">'+esc(e.cn)+'</small>':''}</span><span class="ep">${fmt(e.live)}</span><span class="er">${fc?'Rank '+e.lr.toLocaleString()+(e.wp!=null&&c.sim?'<br>'+pc(e.wp)+' win · '+pc(e.cp)+' cash':''):''}</span></button>${o?`<div class="elu">${e.lu.map(x=>{const p=S.players.get(x.k);const v=p?pts(p,S.mySite)*MULT(x.slot):0;return `<span>${esc(x.slot==='CPT'&&S.mySite==='fd'?'MVP':x.slot)}</span><b>${x.locked?'<em style="font-weight:400;color:var(--muted)">Hidden until kickoff</em>':esc(p?p.name:x.name)}</b><span>${fmt(v)}</span>`}).join('')}${fc&&e.aheadN!=null?`<span class="lr">${e.aheadN>=400?'400+':e.aheadN} ahead · ${e.chaseN>=400?'400+':e.chaseN} chasing${c.sim&&e.lr<=c.sim.paidN&&e.cp<.15?'<br>In the money now, but the lineups behind you have more players left, so this lead is likely to shrink.':''}${e.rootL&&e.rootL.length?'<br><b class="hit">Root for:</b> '+e.rootL.map((k=>{const p=S.players.get(k);return esc(p?p.name:k)})).join(', '):''}${e.fadeL&&e.fadeL.length?'<br><b class="cold">Root against:</b> '+e.fadeL.map((k=>{const p=S.players.get(k);return esc(p?p.name:k)})).join(', '):''}</span>`:''}</div>`:''}`}).join('')}</div>
    ${my.length>5?`<div class="acts" style="margin-top:8px"><button class="btn" data-act="allE">${S.showAllE?'Show top 5':'Show all '+my.length}</button></div>`:''}
-   <p>${fc?'Ranks are recalculated from live stats, using DraftKings scoring.':'From your uploaded lineups, using '+(S.mySite==='fd'?'FanDuel':'DraftKings')+' scoring. Upload a DK contest file to see the field.'}</p></div>`;return}
+   <p>${fc?'Ranks are recalculated from live stats, using '+(c.site==='fd'?'FanDuel':'DraftKings')+' scoring. Official ranks can differ slightly until DraftKings settles the contest.':port?'Your lineups in every contest you imported, using DraftKings scoring. Exposure counts each lineup once. Pick a contest above for ranks and win chances.':'From your lineups file, using '+(S.mySite==='fd'?'FanDuel':'DraftKings')+' scoring. Import a whole DK contest to see the field.'}</p></div>`;return}
  if(S.filter==='star'){const st=[...S.players.values()].filter(p=>S.stars.has(p.key));
   if(!st.length){el.innerHTML='<div class="sum"><h2>No starred players yet</h2><p>Tap the star next to any player to follow just them here.</p></div>';return}
   const tot=st.reduce((s,p)=>s+pts(p,S.site),0),left=st.filter(p=>{const g=S.gm.get(p.gameId);return !g||g.state!=='post'}).length;
@@ -995,7 +1097,7 @@ function row(p,site,c){const g=S.gm.get(p.gameId);const on=S.open.has(p.key);con
  const opp=g?(p.teamId===g.home.id?'vs '+g.away.abbr:'@ '+g.home.abbr):'';
  const meta=[p.team?`<b>${esc(p.team)}</b> ${esc(p.pos==='DST'?'D/ST':p.pos)}${MLB&&p.st.bo&&!isPitch(p)?' · bats '+ordS(p.st.bo):''}`:esc(p.pos==='DST'?'D/ST':p.pos||'Player'),opp&&esc(opp),g?esc(gStat(g)):(p.fileFp!=null?'not in the live feed':'')].filter(Boolean).join(' · ');
  let own='';if(c||S.lu){const me=S.exp.get(p.key),o=c&&c.ownK.get(p.key);const fo=o?o.field+(o.cpt||0):null;
-  if(me!=null||fo!=null){const lev=me!=null&&fo!=null?me*100-fo:null;own=`<div class="own">${me!=null?`<span class="me">You ${Math.round(me*100)}%</span>`:''}${fo!=null?`<span>Field ${r1(fo)}%${o.cpt?' (CPT '+r1(o.cpt)+'%)':''}</span>`:''}${lev!=null?`<span class="lev${lev<0?' neg':''}">${lev>0?'+':''}${r1(lev)}</span>`:''}${S.rootMap.get(p.key)?`<span class="rp ${S.rootMap.get(p.key)}">${S.rootMap.get(p.key)==='for'?'Root for':'Root against'}</span>`:''}</div>`}}
+  if(me!=null||fo!=null||c&&c.partial&&me!=null){const lev=me!=null&&fo!=null?me*100-fo:null;own=`<div class="own">${me!=null?`<span class="me">You ${Math.round(me*100)}%</span>`:''}${fo!=null?`<span>Field ${r1(fo)}%${o.cpt?' (CPT '+r1(o.cpt)+'%)':''}</span>`:c&&c.partial&&(!g||g.state==='pre')?'<span>Field % after kickoff</span>':''}${lev!=null?`<span class="lev${lev<0?' neg':''}">${lev>0?'+':''}${r1(lev)}</span>`:''}${S.rootMap.get(p.key)?`<span class="rp ${S.rootMap.get(p.key)}">${S.rootMap.get(p.key)==='for'?'Root for':'Root against'}</span>`:''}</div>`}}
  const pr=(S.props[p.key]||[]);let propsHtml='';
  if(S.mode==='props'&&pr.length)propsHtml=`<div class="props">${pr.map(x=>{const ch=chance(p,x);if(!ch)return'';const cls=ch.done?(ch.pct>=1?'hit':'cold'):ch.pct>=.6?'hit':ch.pct>=.3?'alive':'cold';
   const w=Math.max(2,Math.min(100,ch.line?ch.cur/ch.line*100:0));const togo=ch.need>0?`${r1(ch.need)} to go`:`cleared by ${r1(-ch.need)}`;
@@ -1018,24 +1120,49 @@ function row(p,site,c){const g=S.gm.get(p.gameId);const on=S.open.has(p.key);con
 /* ---------- sheets ---------- */
 function openSheet(html){$('#sheet').innerHTML=html;$('#ov').classList.add('show');const f=$('#sheet').querySelector('input,select,button');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
 function closeSheet(){$('#ov').classList.remove('show')}
-function uploadSheet(err){const lu=S.upTab==='lu';const ACC='.csv,.zip,text/csv,application/zip,application/x-zip-compressed';
+function statusC(c){const t=x=>new Date(x).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return [c.src==='statapi'&&c.readAt?'DraftKings snapshot from '+t(c.readAt):'Imported '+t(c.at||c.added||Date.now()),c.sampled?'sample of the field only':'',c.partial?'some spots hidden until kickoff':c.final?'final':'',c.snap>1?'updated '+(c.snap-1)+'×':''].filter(Boolean).join(' · ')}
+function uploadSheet(err){const lu=S.upTab==='lu';const ACC='.csv,.zip,.json,text/csv,application/zip,application/x-zip-compressed,application/json';
+ const ua=navigator.userAgent,andr=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua),inst=matchMedia('(display-mode: standalone)').matches;
  const desk='Switch to the desktop site.<br><b>iPhone Safari:</b> tap <b>aA</b> in the address bar, then <b>Request Desktop Website</b>.<br><b>Chrome:</b> tap <b>⋮</b> or <b>⋯</b>, then <b>Desktop site</b>.';
- openSheet(`<h3>Upload</h3><p class="sub">${lu?'Your lineups from DraftKings or FanDuel: your players, your ownership, live lineup scores.':'A DraftKings contest: your lineups against the whole field, with field ownership and live ranks.'}</p>
- <div class="tabs seg" style="background:var(--chip)"><button data-act="tab" data-tab="lu" class="${lu?'on':''}" style="color:var(--ink)">My lineups · DK or FD</button><button data-act="tab" data-tab="c" class="${lu?'':'on'}" style="color:var(--ink)">DK contest</button></div>
+ const appHint=andr?'<li>If the DraftKings app opens instead of the website, come back, press and hold <b>Open DraftKings</b> and choose <b>Open in new tab</b>.</li>':ios?'<li>If the DraftKings app opens instead of the website, come back, press and hold <b>Open DraftKings</b> and choose <b>Open in Safari</b> or <b>Open in New Tab</b>.</li>':'';
+ const bring=andr?(inst?'When the download finishes, tap it, choose <b>Share</b>, then <b>Sweatboard</b>. Or pick it here:':'Pick the download here. Tip: add Sweatboard to your home screen and you can send downloads straight here with <b>Share</b>.'):ios?'It saves to <b>Files → Downloads</b>. Pick it here. There\'s no need to unzip it.':'Pick the .zip or .csv here. There\'s no need to unzip it.';
+ const lib=S.lib.length?`<div class="clib"><h4>Your contests</h4>${S.lib.map(c=>`<div class="cl"><span><b>${esc(shortC(c))}</b><small>${c.entries.length.toLocaleString()} entries · ${esc(statusC(c))}</small></span><button class="btn sm" data-act="rmC" data-key="${esc(c.key)}">Remove</button></div>`).join('')}</div>`:'';
+ const auto=S.backend&&!lu?`<div class="impauto"><h4>Find my contests automatically</h4><p class="note" style="margin:0 0 8px">Private test. Looks for your username in today's DraftKings contests that have lineups available.</p><button class="btn pri" data-act="autoFind">Find my contests</button><div id="autoRes"></div></div>`:'';
+ openSheet(`<h3>Import</h3><p class="sub">${lu?'Just your lineups from DraftKings or FanDuel: your players, your exposure and live lineup scores.':'Your whole DraftKings contest: live ranks, who to root for, and your chances to win and cash.'}</p>
+ <div class="tabs seg" style="background:var(--chip)"><button data-act="tab" data-tab="c" class="${lu?'':'on'}" style="color:var(--ink)">Whole contest · DK</button><button data-act="tab" data-tab="lu" class="${lu?'on':''}" style="color:var(--ink)">Just my lineups · DK or FD</button></div>
  ${lu?`<ol><li>Open <b>draftkings.com</b> or <b>fanduel.com</b> in Safari or Chrome, not the app.</li><li>${desk}</li>
  <li>Find your upcoming entries and use the site's <b>Export</b> or <b>Download CSV</b> option. Download it <b>before games lock</b>. The file still works here all day.</li>
- <li>Upload the file below. Captain and MVP lineups are read too.</li></ol>
- <p class="note">This reads only your lineups. You'll see your ownership of each player but not the field's. For field ownership, use a DK contest file.</p>`
- :`<ol><li>Open <b>draftkings.com</b> in Safari or Chrome, not the DK app.</li><li>${desk}</li>
- <li>Log in and go to <b>My Contests → Live</b>, then open your contest.</li>
- <li>Tap <b>Export Lineups to CSV</b> next to the standings. It's only there after the contest locks.</li>
- <li>It saves a <b>.zip</b> to Files or Downloads. Upload it below. There's no need to unzip it.</li></ol>
- <p class="note">FanDuel doesn't offer contest downloads, so field ownership is DraftKings only.</p>
- <div class="fld"><label for="userSh">Your DraftKings username</label><input id="userSh" value="${esc(S.user)}" placeholder="So we can tell your entries from the field" autocomplete="off"></div>`}
+ <li>Pick the file below. Captain and MVP lineups are read too.</li></ol>
+ <p class="note">This reads only your lineups. You'll see your exposure to each player but not the field's. For field ownership, import a whole DraftKings contest.</p>`
+ :`<div class="fld"><label for="userSh">Your DraftKings username</label><input id="userSh" value="${esc(S.user)}" placeholder="So we can find your entries" autocomplete="off" autocapitalize="off"></div>
+ ${auto}
+ <div class="stepc"><b>1</b><div><h4>Get the file from DraftKings</h4><p>Log in, open your contest from <b>My Contests → Live</b>, and tap <b>Export Lineups to CSV</b> under the standings. It shows up once the contest locks.</p>
+  <a class="btn" href="https://www.draftkings.com/mycontests" target="_blank" rel="noopener">Open DraftKings</a>
+  <details><summary>Don't see Export, or the app opens?</summary><ul><li>${desk}</li>${appHint}<li>Export only works on the DraftKings website, not in the DraftKings app.</li></ul></details></div></div>
+ <div class="stepc"><b>2</b><div><h4>Bring it here</h4><p>${bring}</p></div></div>
+ <p class="note">Import a newer file for the same contest any time, for example after later games start. Sweatboard fills in the players that were hidden and keeps everything it already had. FanDuel doesn't offer contest downloads, so the whole-field view is DraftKings only.</p>`}
  ${err?`<p class="note" style="color:var(--red)">${esc(err)}</p>`:''}
- <div class="acts"><span class="btn pri filebtn">${lu?'Upload lineups':'Upload contest'}<input type="file" id="fileIn" accept="${ACC}"></span>
+ <div class="acts"><span class="btn pri filebtn">${lu?'Choose lineup file':'Choose contest file'}<input type="file" id="fileIn" accept="${ACC}"></span>
  ${S.src==='demo'?`<button class="btn" data-act="${lu?'sampleLu':'sample'}">Try a sample</button>`:''}
- ${lu&&S.lu?'<button class="btn" data-act="clearLu">Remove lineups</button>':''}${!lu&&S.contest?'<button class="btn" data-act="clearC">Remove contest</button>':''}<button class="btn" data-act="close">Done</button></div>`)}
+ ${lu&&S.lu?'<button class="btn" data-act="clearLu">Remove lineups</button>':''}<button class="btn" data-act="close">Done</button></div>
+ ${lu?'':lib}`)}
+/* Private testing only: a Sweatboard server holds the STAT-API key and shares each contest download with everyone. */
+const API=p=>{const u=S.backend.trim(),m=/[?&]code=([^&#]+)/.exec(u),b=u.replace(/[?#].*$/,'').replace(/\/+$/,'');return b+p+(m?(p.includes('?')?'&':'?')+'code='+m[1]:'')};
+async function autoFind(){const box=$('#autoRes');const u=(($('#userSh')||{}).value||S.user).trim();if(!u){box.innerHTML='<p class="note" style="margin:8px 0 0">Type your DraftKings username first.</p>';return}
+ S.user=u;LS.set('user',u);rememberUser(u);box.innerHTML='<p class="note" style="margin:8px 0 0">Looking through today\'s contests…</p>';
+ try{const r=await fetch(API('/v1/find?sport='+SPORT+'&site=dk&user='+encodeURIComponent(u)));const j=await r.json();if(!r.ok)throw new Error(j.message||'The server couldn\'t search right now.');
+  const L=j.contests||[];if(!L.length){box.innerHTML=`<p class="note" style="margin:8px 0 0">No contests with <b>${esc(u)}</b> yet. Most DraftKings contests only release their lineups after they finish, so import the file from DraftKings below instead.</p>`;return}
+  box.innerHTML=L.map(c=>`<div class="ar"><span><b>${esc(c.name)}</b><small>${(c.entries||0).toLocaleString()} entries · you have ${c.mine||'?'} · ${c.available?(c.final?'final results':'live snapshot'):'not released yet'}</small></span>${c.available?`<button class="btn sm pri" data-act="autoTrack" data-id="${esc(String(c.id))}">Track</button>`:''}</div>`).join('')}
+ catch(e){box.innerHTML=`<p class="note" style="margin:8px 0 0;color:var(--red)">${esc(e.message||'Couldn\'t reach the server.')} You can still import the file from DraftKings below.</p>`}}
+const etags={};async function autoTrack(id,quiet){try{const r=await fetch(API('/v1/contest/'+encodeURIComponent(id)+'/field?u='+encodeURIComponent(S.user)),{headers:etags[id]&&S.lib.some(c=>c.autoId===String(id))?{'if-none-match':etags[id]}:{}});if(r.status===304)return;if(r.headers.get('etag'))etags[id]=r.headers.get('etag');const j=await r.json();if(!r.ok)throw new Error(j.message||'That contest isn\'t available yet.');
+  const raw=parseStatApi(j);raw.autoId=String(id);loadData(raw,true);if(!quiet){S.filter='mine';closeSheet()}render()}
+ catch(e){if(quiet)return;const b=$('#autoRes');if(b)b.insertAdjacentHTML('beforeend',`<p class="note" style="margin:8px 0 0;color:var(--red)">${esc(e.message)}</p>`)}}
+/* Re-check automatic contests every 5 minutes. The server only spends records when DraftKings has a newer file. */
+setInterval(()=>{if(!S.backend||document.hidden)return;for(const c of S.lib)if(c.autoId&&!c.final)autoTrack(c.autoId,true)},300000);
+function cbar(){if(S.lib.length<2)return '';return `<div class="cbar">${S.lib.map(c=>`<button data-act="pickC" data-key="${esc(c.key)}" class="${S.cur===c.key?'on':''}">${esc(shortC(c))}</button>`).join('')}<button data-act="pickC" data-key="all" class="${S.cur==='all'?'on':''}">All contests</button></div>`}
+function dstat(c){if(!c)return '';const t=x=>new Date(x).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return `<p class="dstat">${c.final?'Final file from DraftKings':c.src==='statapi'&&c.readAt?'Lineups from a DraftKings snapshot taken '+t(c.readAt):'Lineups from your DraftKings file'} · ranks below are <b>calculated live</b>, not official${c.sampled?' · <b>only a sample of the field</b>':''}</p>`}
 /* Add a prop: pick a player (search), a stat and a line. Works the same for every sport. */
 function propStats(p){const pos=p.pos,ks=Object.keys(PT);
  const pick=NFL?(pos==='QB'?['pYd','pTD','cmp','rYd','car','anyTD','rrYd']:pos==='RB'?['rYd','car','rec','reYd','rrYd','anyTD']:['reYd','rec','anyTD','rrYd','rYd']):MLB?(pos==='P'?['pK','pOuts','pHA','pER']:['hH','tb','hHR','hRBI','hR','hrr','hSB']):NHL?(pos==='G'?['sv','ga']:['sog','hP','hG','hA','hBlk','ppp']):ks;
@@ -1063,11 +1190,14 @@ function gamesSheet(){const T=tracked(),rel=relevantGames(),ord={in:0,pre:1,post
  <div class="gpl">${dg.map(g=>`<button class="gpk${T.has(g.id)?' on':''}${rel.has(g.id)?' lock':''}" data-act="follow" data-id="${esc(g.id)}" data-t="${esc((g.away.abbr+' '+g.away.name+' '+g.home.abbr+' '+g.home.name).toLowerCase())}"><span>${rk(g.away)}${esc(g.away.abbr)} @ ${rk(g.home)}${esc(g.home.abbr)}<small>${esc(gStat(g))}${g.state!=='pre'?' · '+g.away.score+'-'+g.home.score:''}${rel.has(g.id)?' · your players':''}</small></span><i></i></button>`).join('')||'<p class="note">No games on this day.</p>'}</div>
  <div class="acts"><button class="btn pri" data-act="close">Done</button>${S.follow.size?'<button class="btn" data-act="followClear">Clear my picks</button>':''}</div>`);
  $('#gq').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();document.querySelectorAll('.gpk').forEach(b=>b.style.display=!q||b.dataset.t.includes(q)?'':'none')})}
-function settingsSheet(){openSheet(`<h3>Settings</h3><p class="sub">Your stars, props and username stay on this device only.</p>
+function settingsSheet(){openSheet(`<h3>Settings</h3><p class="sub">Your stars, props, contests and usernames stay on this device only.</p>
+ <div class="fld"><label for="userSet">DraftKings username</label><input id="userSet" value="${esc(S.user)}" autocomplete="off" autocapitalize="off"></div>
+ <div class="fld"><label for="fdUserSet">FanDuel username</label><input id="fdUserSet" value="${esc(S.fdUser)}" autocomplete="off" autocapitalize="off"></div>
  <div class="fld"><label for="apiIn">Your stats API (optional)</label><input id="apiIn" value="${esc(S.api)}" placeholder="https://stats.yoursite.com" autocomplete="off" inputmode="url"></div>
  <p class="note">For when you run your own stats server in the Sweatboard format. Leave blank to use ESPN's public feed.</p>
  <div class="fld"><label for="pxIn">ESPN proxy (advanced, optional)</label><input id="pxIn" value="${esc(S.proxy)}" placeholder="https://your-proxy.example.com" autocomplete="off"></div>
  <p class="note">Leave this blank to read ESPN's feed directly. Only fill it in if your browser blocks the feed and you run your own pass-through proxy.</p>
+ <div class="fld"><label for="beIn">Sweatboard server (private testing)</label><input id="beIn" value="${esc(S.backend)}" placeholder="Leave blank" autocomplete="off" inputmode="url"></div>
  <div class="acts"><button class="btn pri" data-act="saveSet">Save and reload stats</button><button class="btn" data-act="clearAll">Clear stars and props</button><button class="btn" data-act="close">Close</button></div>`)}
 
 /* ---------- events ---------- */
@@ -1104,19 +1234,30 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-site
  else if(a==='sample'){S.user='sweatking';loadData(parseFile(demoContest()),false);S.filter='mine';closeSheet();render()}
  else if(a==='sampleLu'){loadData(parseFile(demoLineups()),false);S.filter='mine';closeSheet();render()}
  else if(a==='tab'){S.upTab=t.dataset.tab;uploadSheet()}
- else if(a==='clearC'){S.contest=null;LS.set(SK('contest'),null);setMine();if(!S.lu)S.filter='all';closeSheet();render()}
+ else if(a==='clearC'||a==='rmC'){const k=a==='rmC'?t.dataset.key:S.cur;S.lib=S.lib.filter(c=>c.key!==k);if(S.cur===k||S.lib.length<2&&S.cur==='all')S.cur='';activate();saveLib();reMatchContest();setMine();if(!S.lu&&!S.lib.length)S.filter='all';uploadSheet();render()}
+ else if(a==='pickC'){S.cur=t.dataset.key;activate();reMatchContest();setMine();S.simDirty=true;render()}
+ else if(a==='autoFind')autoFind();
+ else if(a==='autoTrack'){t.disabled=true;t.textContent='Loading…';autoTrack(t.dataset.id)}
  else if(a==='clearLu'){S.lu=null;LS.set(SK('lineups'),null);setMine();if(!S.contest)S.filter='all';closeSheet();render()}
  else if(a==='allE'){S.showAllE=!S.showAllE;render()}
- else if(a==='saveSet'){S.proxy=$('#pxIn').value.trim();LS.set('proxy',S.proxy);S.api=$('#apiIn').value.trim();LS.set('api',S.api);setFoot();S.players.clear();S.games=[];S.gm=new Map();closeSheet();clearInterval(simT);S.src='';S.msg='';doneSum.clear();rosterDone.clear();liveCycle()}
+ else if(a==='saveSet'){S.user=$('#userSet').value.trim();LS.set('user',S.user);rememberUser(S.user);S.fdUser=$('#fdUserSet').value.trim();LS.set('fdUser',S.fdUser);S.backend=$('#beIn').value.trim();LS.set('backend',S.backend);setMine();S.proxy=$('#pxIn').value.trim();LS.set('proxy',S.proxy);S.api=$('#apiIn').value.trim();LS.set('api',S.api);setFoot();S.players.clear();S.games=[];S.gm=new Map();closeSheet();clearInterval(simT);S.src='';S.msg='';doneSum.clear();rosterDone.clear();liveCycle()}
  else if(a==='clearAll'){S.stars.clear();S.props={};LS.set(SK('stars'),[]);savePropsLS();closeSheet();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ph')){e.preventDefault();e.target.click()}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
 document.addEventListener('change',async e=>{
  if(e.target.id==='sportSel'){if(e.target.value!==SPORT){LS.set('sport',e.target.value);location.reload()}return}
- if(e.target.id==='fileIn'){const f=e.target.files[0];if(!f)return;const u=$('#userSh');if(u){S.user=u.value.trim();LS.set('user',S.user)}
-  try{const raw=await readUpload(f);if(S.upTab==='c'&&raw.kind!=='dk')S.msg='That looked like a lineup file, not a contest file, so it was loaded as your lineups.';if(S.upTab==='lu'&&raw.kind==='dk')S.msg='That was a DK contest file, so it was loaded as a contest.';loadData(raw,true);S.filter='mine';closeSheet();render()}catch(err){uploadSheet(err.message||'Couldn\'t read that file.')}}
+ if(e.target.id==='fileIn'){const f=e.target.files[0];if(!f)return;const u=$('#userSh');if(u){S.user=u.value.trim();LS.set('user',S.user);rememberUser(S.user)}importFile(f,true)}
  if(e.target.id==='userSh'||e.target.id==='userIn'){S.user=e.target.value.trim();LS.set('user',S.user);setMine();S.simDirty=true;render()}
  if(e.target.id==='paidSel'){S.paid=+e.target.value;LS.set('paid',S.paid);S.simDirty=true;e.target.blur();render()}});
+async function importFile(f,fromSheet){const big=f.size>3e6;if(big){S.msg='Reading your contest file…';render()}
+ try{const raw=await readUpload(f);S.msg='';if(raw.kind==='dk'&&S.upTab==='lu'&&fromSheet)S.msg='That was a whole DK contest file, so it was loaded as a contest.';else if(raw.kind!=='dk'&&S.upTab==='c'&&fromSheet)S.msg='That looked like a lineup file, not a contest file, so it was loaded as your lineups.';
+  loadData(raw,true);if(raw.kind==='dk'&&S.user)rememberUser(S.user);S.filter='mine';closeSheet();render()}
+ catch(err){S.msg='';if(fromSheet)uploadSheet(err.message||'Couldn\'t read that file.');else{S.msg=err.message||'Couldn\'t read that file.';render()}}}
+/* Files sent to Sweatboard from the phone's Share menu (Android, once it's on the home screen) or opened with it */
+async function takeShared(){if(!/[?&]shared=1/.test(location.search)||!window.caches)return;history.replaceState(null,'',location.pathname);
+ try{const c=await caches.open('sb-share'),r=await c.match('shared-file');if(!r)return;const name=decodeURIComponent(r.headers.get('x-name')||'contest.zip');const b=await r.blob();await c.delete('shared-file');S.upTab='c';await importFile(new File([b],name,{type:b.type}),false)}catch(e){console.warn(e)}}
+if('launchQueue' in window)launchQueue.setConsumer(async p=>{for(const h of p.files||[]){S.upTab='c';await importFile(await h.getFile(),false)}});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let qT;$('#q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{S.q=e.target.value;render()},150)});
 $('#uplBtn').addEventListener('click',()=>uploadSheet());
 $('#setBtn').addEventListener('click',settingsSheet);
@@ -1124,9 +1265,11 @@ $('#setBtn').addEventListener('click',settingsSheet);
 /* ---------- start ---------- */
 function setFoot(){$('#foot').textContent=(S.api?'Live stats come from your stats API.':'Live stats come from ESPN\'s public feed, which isn\'t official and can lag by up to a minute.')+(PNFL?' DST and kicker points are estimates.':CFB?' College games: Sweatboard follows the games you pick plus any game with your lineup, starred or prop players.':CBB?' College games: Sweatboard follows the games you pick plus any game with your lineup, starred or prop players. Players foul out at 5.':MLB?' Pitcher wins count once the game is final. Doubles, triples and steals come from play-by-play and can lag a play behind.':NHL?' Goalie wins and shutouts count once the game is final.':'')+' Prop chances are estimates, not betting advice.'}
 setFoot();
-const savedC=LS.get(SK('contest'),null),savedL=LS.get(SK('lineups'),null);
+const savedC=LS.get(SK('contest'),null),savedL=LS.get(SK('lineups'),null),libP=IDB.get(SK('lib')).catch(()=>null);
 render();
-liveCycle().then(()=>{try{if(savedL&&!S.lu)loadData(savedL,false);if(savedC&&!S.contest)loadData(savedC,false);render()}catch(e){}});
+liveCycle().then(async()=>{try{const lib=await libP;if(Array.isArray(lib)&&lib.length&&!S.lib.length){S.lib=lib;activate()}
+ if(savedL&&!S.lu)loadData(savedL,false);if(savedC&&!S.lib.length){loadData(savedC,false);saveLib();LS.set(SK('contest'),null)}
+ reMatchContest();setMine();S.simDirty=true;render()}catch(e){console.warn(e)}takeShared()});
 }
 </script>
 </body>

@@ -1,0 +1,196 @@
+{
+ "version": 2,
+ "contest": {
+  "id": 198629012,
+  "name": "NFL $267 Winner Take All [$1K to 1st] (Thu-Mon)",
+  "sport": "nfl",
+  "operator": "DraftKings",
+  "season": 2026,
+  "date": "2026-12-10",
+  "slate_id": 1586919,
+  "operator_slate_id": 157847,
+  "slate_name": "Thu 8:15PM Thu-Mon",
+  "game_type": "classic",
+  "entry_fee_cents": 26700.0,
+  "prize_pool_cents": 100000.0,
+  "total_entries": 4,
+  "paid_places": 1,
+  "slots": [
+   "QB",
+   "RB",
+   "RB",
+   "WR",
+   "WR",
+   "WR",
+   "TE",
+   "FLEX",
+   "DST"
+  ],
+  "is_sampled": false,
+  "sampled_lineups_count": 4,
+  "live": {
+   "read_at": "2026-12-11T05:07:13.852Z",
+   "kickoff_at": "2026-12-11T01:15:00Z"
+  },
+  "partial_lineups_count": 2
+ },
+ "player_pool": [
+  {
+   "id": 741314,
+   "slot": "RB",
+   "canonical_player_id": 324,
+   "name": "Aaron Jones Sr.",
+   "team": "MIN",
+   "position": "RB",
+   "eligible_positions": "RB",
+   "salary": 5900,
+   "fantasy_points": null,
+   "ownership": {
+    "field_pct": null,
+    "cash_pct": null,
+    "top1_pct": null,
+    "cpt_field_pct": null,
+    "flex_field_pct": null
+   },
+   "is_unresolved": false,
+   "export_id": "45243379"
+  },
+  {
+   "id": 347,
+   "slot": "DST",
+   "canonical_player_id": 3238,
+   "name": "Vikings",
+   "team": "MIN",
+   "position": "DST",
+   "eligible_positions": "DST",
+   "salary": 3200,
+   "fantasy_points": null,
+   "ownership": {
+    "field_pct": null,
+    "cash_pct": null,
+    "top1_pct": null,
+    "cpt_field_pct": null,
+    "flex_field_pct": null
+   },
+   "is_unresolved": false,
+   "export_id": "45244627"
+  }
+ ],
+ "lineups": [
+  {
+   "rank": 1,
+   "username": "user1",
+   "points": 11.0,
+   "payout_cents": null,
+   "slots": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    347
+   ],
+   "hidden_slots": [
+    "QB",
+    "RB",
+    "RB",
+    "WR",
+    "WR",
+    "WR",
+    "TE",
+    "FLEX"
+   ],
+   "entry_id": "5000000001"
+  },
+  {
+   "rank": 2,
+   "username": "user2",
+   "points": 9.7,
+   "payout_cents": null,
+   "slots": [
+    0,
+    741314,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hidden_slots": [
+    "QB",
+    "RB",
+    "WR",
+    "WR",
+    "WR",
+    "TE",
+    "FLEX",
+    "DST"
+   ],
+   "entry_id": "5000000002"
+  },
+  {
+   "rank": 3,
+   "username": "user3",
+   "points": 0.0,
+   "payout_cents": null,
+   "slots": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hidden_slots": [
+    "QB",
+    "RB",
+    "RB",
+    "WR",
+    "WR",
+    "WR",
+    "TE",
+    "FLEX",
+    "DST"
+   ],
+   "entry_id": "5000000003"
+  },
+  {
+   "rank": 3,
+   "username": "user4",
+   "points": 0.0,
+   "payout_cents": null,
+   "slots": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hidden_slots": [
+    "QB",
+    "RB",
+    "RB",
+    "WR",
+    "WR",
+    "WR",
+    "TE",
+    "FLEX",
+    "DST"
+   ],
+   "entry_id": "5000000004"
+  }
+ ],
+ "_note": "Sanitized sample of GET /dfs/contests/{id}/download?format=json taken mid-contest (Dec 11, 2026). Usernames and entry IDs replaced. slots[] holds player_pool ids, 0 = hidden until that player's game starts."
+}
