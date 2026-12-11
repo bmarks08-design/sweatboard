@@ -222,7 +222,7 @@ const fmt=x=>(Math.round(x*10)/10).toFixed(1);
 
 const S={site:LS.get('site','dk'),mode:LS.get('mode','dfs'),filter:'all',game:null,day:null,q:'',src:'',
  stars:new Set(LS.get(SK('stars'),[])),props:{},open:new Set(),openE:new Set(),contest:null,lu:null,myE:[],exp:new Map(),expN:new Map(),fromC:false,mySite:'dk',upTab:'lu',paid:LS.get('paid',.2),simAt:0,simDirty:true,rootMap:new Map(),slate:LS.get(SK('slate'),'main'),user:LS.get('user',''),
- proxy:LS.get('proxy',''),games:[],gm:new Map(),players:new Map(),inj:new Map(),updated:null,msg:'',prev:new Map(),showAllE:false};
+ proxy:LS.get('proxy',''),api:LS.get('api',''),games:[],gm:new Map(),players:new Map(),inj:new Map(),updated:null,msg:'',prev:new Map(),showAllE:false};
 
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.9z" fill="currentColor"/></svg>';
 const STAR_O='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -289,88 +289,126 @@ function matchKey(name){if(S.players.size!==mkSize){mkMemo.clear();mkSize=S.play
 function matchKey0(name){let k=norm(name);if(S.players.has(k))return k;const k2=k.replace(/\s*(dst|d st|defense)$/,'');if(S.players.has(k2))return k2;
  for(const p of S.players.values())if(p.pos==='DST'&&(k.endsWith(' '+p.key)||k2.endsWith(' '+p.key)))return p.key;return k}
 
-/* ---------- live feed (ESPN public JSON) ---------- */
+/* ---------- live feed ----------
+ The app reads one shape of data, the "Sweatboard format" (see FORMAT.md in the repo).
+ A provider turns its source into that shape. Switching sources means writing a new
+ provider; nothing else in the app changes.
+   games()      -> [Game]   Game = {id,date,state:'pre'|'in'|'post',period,clock,clockSec,half,
+                                    home:Team,away:Team,poss,rz,down,detail?}
+                            Team = {id,abbr,name,score}
+   detail(game) -> Detail   Detail = {players:[Line],dst:[{teamId,stats}],injuries:[{name,status}]}
+                            Line = {name,id,teamId,team,pos,stats}   (stats keys as in blank())
+   roster(team) -> [{name,pos,inj}]
+*/
 let timer=null;const doneSum=new Set(),rosterDone=new Set();
-const base=()=>(S.proxy||'https://site.api.espn.com').replace(/\/+$/,'')+'/apis/site/v2/sports/'+(NBA?'basketball/nba':'football/nfl');
 async function getJSON(u){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(u,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
-function parseEvent(e){const c=(e.competitions||[])[0]||{};const cs=c.competitors||[];const st=e.status||c.status||{};const ty=st.type||{};const sit=c.situation||{};
+
+/* --- ESPN provider: the only code that knows ESPN's JSON --- */
+const ESPN={name:'ESPN',
+ base:()=>(S.proxy||'https://site.api.espn.com').replace(/\/+$/,'')+'/apis/site/v2/sports/'+(NBA?'basketball/nba':'football/nfl'),
+ async games(){const j=await getJSON(this.base()+'/scoreboard');return (j.events||[]).map(espnEvent)},
+ async detail(g){const j=await getJSON(this.base()+'/summary?event='+encodeURIComponent(g.id));return NBA?espnNBA(g,j):espnNFL(g,j)},
+ async roster(t){const j=await getJSON(this.base()+'/teams/'+encodeURIComponent(t.id)+'/roster');
+  return (j.athletes||[]).flatMap(x=>x.items?x.items:[x]).map(a=>({name:a.displayName||a.fullName,pos:(a.position&&a.position.abbreviation)||'',inj:((a.injuries||[])[0]||{}).status||''}))}};
+function espnEvent(e){const c=(e.competitions||[])[0]||{};const cs=c.competitors||[];const st=e.status||c.status||{};const ty=st.type||{};const sit=c.situation||{};
  const tm=x=>({id:String(x.team.id),abbr:x.team.abbreviation,name:x.team.name||x.team.shortDisplayName,score:+x.score||0});
  const home=tm(cs.find(x=>x.homeAway==='home')||cs[0]),away=tm(cs.find(x=>x.homeAway==='away')||cs[1]);
- return {id:String(e.id),date:e.date,state:ty.state||'pre',period:st.period||0,clock:st.displayClock||'',clockSec:+st.clock||0,half:ty.name==='STATUS_HALFTIME',home,away,poss:!NBA&&sit.possession?String(sit.possession):null,rz:!NBA&&!!sit.isRedZone,down:sit.downDistanceText||sit.shortDownDistanceText||''}}
-function parseSummary(g,j){const bx=j.boxscore||{};
- for(const p of S.players.values())if(p.gameId===g.id&&p.pos!=='DST')p.st=blank();
- const defTD={},intTD={},retTD={};
+ return {id:String(e.id),date:e.date,state:ty.state||'pre',period:st.period||0,clock:st.displayClock||'',clockSec:+st.clock||0,half:ty.name==='STATUS_HALFTIME',home,away,poss:!NBA&&sit.possession?String(sit.possession):null,rz:!NBA&&!!sit.isRedZone,down:NBA?'':sit.downDistanceText||sit.shortDownDistanceText||''}}
+function espnLines(){const m=new Map();const line=(ath,tm,fix)=>{const k=ath.id!=null?String(ath.id):norm(ath.displayName);let x=m.get(k);
+  if(!x){let pos=(ath.position&&ath.position.abbreviation)||'';if(fix)pos=fix(pos);x={name:ath.displayName,id:ath.id!=null?String(ath.id):'',teamId:String(tm.id),team:tm.abbreviation,pos,stats:blank()};m.set(k,x)}return x};
+ const byName=n=>{if(!n)return null;const k=norm(n);for(const x of m.values())if(norm(x.name)===k)return x;return null};return {m,line,byName}}
+const espnInj=j=>(j.injuries||[]).flatMap(t=>(t.injuries||[]).map(i=>({name:i.athlete&&i.athlete.displayName,status:i.status})).filter(i=>i.name&&i.status));
+function espnNFL(g,j){const bx=j.boxscore||{},{m,line,byName}=espnLines(),defTD={},intTD={},retTD={};
  for(const tp of bx.players||[]){const tm=tp.team||{};const tid=String(tm.id);
   for(const cat of tp.statistics||[]){const L=(cat.labels||[]).map(x=>String(x).toUpperCase());
-   if(cat.name==='interceptions'||cat.name==='defensive'){const i=L.indexOf('TD');let t=0;for(const a of cat.athletes||[])t+=parseFloat((a.stats||[])[i])||0;(cat.name==='defensive'?defTD:intTD)[tid]=((cat.name==='defensive'?defTD:intTD)[tid]||0)+t;continue}
-   for(const a of cat.athletes||[]){const ath=a.athlete;if(!ath)continue;const pos=ath.position&&ath.position.abbreviation;
-    const p=up(ath.displayName,{team:tm.abbreviation,teamId:tid,gameId:g.id,pos:pos==='FB'?'RB':pos,force:!!pos});if(!p)continue;
-    const st=a.stats||[];const v=k=>{const i=L.indexOf(k);return i<0?'':st[i]};const n=k=>parseFloat(v(k))||0;const s=p.st;
+   if(cat.name==='interceptions'||cat.name==='defensive'){const i=L.indexOf('TD');let t=0;for(const a of cat.athletes||[])t+=parseFloat((a.stats||[])[i])||0;const o=cat.name==='defensive'?defTD:intTD;o[tid]=(o[tid]||0)+t;continue}
+   for(const a of cat.athletes||[]){const ath=a.athlete;if(!ath||!ath.displayName)continue;const s=line(ath,tm,p=>p==='FB'?'RB':p).stats;
+    const st=a.stats||[];const v=k=>{const i=L.indexOf(k);return i<0?'':st[i]};const n=k=>parseFloat(v(k))||0;
     switch(cat.name){
      case 'passing':{const [c,at]=String(v('C/ATT')||'0/0').split('/');s.cmp=+c||0;s.att=+at||0;s.pYd=n('YDS');s.pTD=n('TD');s.int=n('INT');break}
      case 'rushing':s.car=n('CAR');s.rYd=n('YDS');s.rTD=n('TD');break;
      case 'receiving':s.rec=n('REC');s.reYd=n('YDS');s.reTD=n('TD');s.tgt=n('TGTS');break;
      case 'fumbles':s.fl=n('LOST');break;
      case 'kickReturns':case 'puntReturns':{const t=n('TD');s.retTD+=t;retTD[tid]=(retTD[tid]||0)+t;break}
-     case 'kicking':{const [m,at]=String(v('FG')||'0/0').split('/');s.fgm=+m||0;s.fga=+at||0;s.fgLong=n('LONG');const [xm,xa]=String(v('XP')||'0/0').split('/');s.xpm=+xm||0;s.xpa=+xa||0;break}
+     case 'kicking':{const [mm,at]=String(v('FG')||'0/0').split('/');s.fgm=+mm||0;s.fga=+at||0;s.fgLong=n('LONG');const [xm,xa]=String(v('XP')||'0/0').split('/');s.xpm=+xm||0;s.xpa=+xa||0;break}
     }}}}
- for(const p of S.players.values())if(p.gameId===g.id&&!p.pos&&active(p))p.pos=p.st.att>3?'QB':p.st.car>p.st.rec?'RB':'WR';
- const ts={};for(const t of bx.teams||[]){const m={};for(const s of t.statistics||[])m[s.name]=s.displayValue;ts[String(t.team&&t.team.id)]=m}
+ const ts={};for(const t of bx.teams||[]){const o={};for(const s of t.statistics||[])o[s.name]=s.displayValue;ts[String(t.team&&t.team.id)]=o}
  const sfBy={};for(const sp of j.scoringPlays||[]){const ty=sp.type||{};if((/^safety$/i.test(ty.text||'')||ty.abbreviation==='SF'||(!ty.text&&/\bsafety\b/i.test(sp.text||'')))&&sp.team&&sp.team.id!=null){const id=String(sp.team.id);sfBy[id]=(sfBy[id]||0)+1}}
- for(const [me,opp] of [[g.home,g.away],[g.away,g.home]]){const d=S.players.get(norm(me.name));if(!d)continue;const o=ts[opp.id]||{};const st=blank();
+ const dst=[];for(const [me,opp] of [[g.home,g.away],[g.away,g.home]]){const o=ts[opp.id]||{};const st=blank();
   st.sk=parseInt(String(o.sacksYardsLost||'0').split('-')[0])||0;st.dInt=parseInt(o.interceptions)||0;st.fr=parseInt(o.fumblesLost)||0;
-  st.dTD=Math.max(defTD[me.id]||0,intTD[me.id]||0)+(retTD[me.id]||0);st.sf=sfBy[me.id]||0;st.pa=Math.max(0,opp.score-7*Math.max(defTD[opp.id]||0,intTD[opp.id]||0)-2*(sfBy[opp.id]||0));d.st=st}
- for(const sp of j.scoringPlays||[]){const tx=sp.text||'';const m=/^(.+?)\s+(\d+)\s*(?:Yd|Yard)s?\s+Field Goal/i.exec(tx);if(m){const p=S.players.get(matchKey(m[1]));if(p&&p.gameId===g.id)p.st.fgD.push(+m[2])}
-  const add2=n=>{const p=S.players.get(matchKey(n.trim()));if(p&&p.gameId===g.id)p.st.twoPt++};
+  st.dTD=Math.max(defTD[me.id]||0,intTD[me.id]||0)+(retTD[me.id]||0);st.sf=sfBy[me.id]||0;st.pa=Math.max(0,opp.score-7*Math.max(defTD[opp.id]||0,intTD[opp.id]||0)-2*(sfBy[opp.id]||0));dst.push({teamId:me.id,stats:st})}
+ for(const sp of j.scoringPlays||[]){const tx=sp.text||'';const f=/^(.+?)\s+(\d+)\s*(?:Yd|Yard)s?\s+Field Goal/i.exec(tx);if(f){const x=byName(f[1]);if(x)x.stats.fgD.push(+f[2])}
+  const add2=n=>{const x=byName(n.trim());if(x)x.stats.twoPt++};
   let t2=/\(([^()]+?)\s+pass\s+to\s+([^()]+?)\s+for\s+(?:a\s+)?two-point conversion\)/i.exec(tx);if(t2){add2(t2[1]);add2(t2[2])}
   else if(t2=/\(([^()]+?)\s+(?:run|rush)\s+for\s+(?:a\s+)?two-point conversion\)/i.exec(tx))add2(t2[1])}
- for(const t of j.injuries||[])for(const i of t.injuries||[]){const nm=i.athlete&&i.athlete.displayName;if(nm&&i.status)S.inj.set(norm(nm),i.status)}}
-function parseNBA(g,j){const bx=j.boxscore||{};
- for(const p of S.players.values())if(p.gameId===g.id)p.st=blank();
- for(const tp of bx.players||[]){const tm=tp.team||{},tid=String(tm.id);
+ return {players:[...m.values()],dst,injuries:espnInj(j)}}
+function espnNBA(g,j){const bx=j.boxscore||{},{m,line,byName}=espnLines();
+ for(const tp of bx.players||[]){const tm=tp.team||{};
   for(const cat of tp.statistics||[]){const L=(cat.labels||cat.names||[]).map(x=>String(x).toUpperCase()),K=(cat.keys||[]).map(String);
-   for(const a of cat.athletes||[]){const ath=a.athlete;if(!ath)continue;const pos=ath.position&&ath.position.abbreviation;
-    const p=up(ath.displayName,{team:tm.abbreviation,teamId:tid,gameId:g.id,pos,force:!!pos});if(!p)continue;const st=a.stats||[],s=p.st;if(ath.id!=null)p.eid=String(ath.id);s.starter=!!a.starter;s.ej=!!a.ejected;
+   for(const a of cat.athletes||[]){const ath=a.athlete;if(!ath||!ath.displayName)continue;const x=line(ath,tm),s=x.stats,st=a.stats||[];s.starter=!!a.starter;s.ej=!!a.ejected;
     if(a.didNotPlay||!st.length){s.dnp=!!a.didNotPlay;continue}
-    const v=(l,k)=>{let i=L.indexOf(l);if(i<0)i=K.indexOf(k);if(i<0)i=K.findIndex(x=>x.startsWith(k+'-'));return i<0?'':String(st[i]??'')};
-    const n=(l,k)=>parseFloat(v(l,k))||0,pr=(l,k)=>{const [m,t]=v(l,k).split('-');return [+m||0,+t||0]};
+    const v=(l,k)=>{let i=L.indexOf(l);if(i<0)i=K.indexOf(k);if(i<0)i=K.findIndex(y=>y.startsWith(k+'-'));return i<0?'':String(st[i]??'')};
+    const n=(l,k)=>parseFloat(v(l,k))||0,pr=(l,k)=>{const [mm,t]=v(l,k).split('-');return [+mm||0,+t||0]};
     s.mn=n('MIN','minutes');s.bp=n('PTS','points');[s.bFgm,s.bFga]=pr('FG','fieldGoalsMade');[s.tpm,s.tpa]=pr('3PT','threePointFieldGoalsMade');[s.ftm,s.fta]=pr('FT','freeThrowsMade');
     s.reb=n('REB','rebounds');s.ast=n('AST','assists');s.stl=n('STL','steals');s.blk=n('BLK','blocks');s.to=n('TO','turnovers');s.pf=n('PF','fouls')}}}
- nbaPlays(g,j.plays||[]);
- for(const t of j.injuries||[])for(const i of t.injuries||[]){const nm=i.athlete&&i.athlete.displayName;if(nm&&i.status)S.inj.set(norm(nm),i.status)}}
-function nbaPlays(g,plays){if(!plays.length)return;const gp=[...S.players.values()].filter(p=>p.gameId===g.id),idP=new Map(gp.filter(p=>p.eid).map(p=>[p.eid,p]));
- const byName=n=>{if(!n)return null;const p=S.players.get(matchKey(n.trim()));return p&&p.gameId===g.id?p:null};
- const actors=pl=>(pl.participants||[]).map(x=>idP.get(String(x.athlete&&x.athlete.id))).filter(Boolean);
+ espnPlays(g,j.plays||[],[...m.values()],byName);
+ return {players:[...m.values()],dst:[],injuries:espnInj(j)}}
+/* Techs, ejections and who is on the floor, from ESPN's NBA play-by-play */
+function espnPlays(g,plays,gp,byName){if(!plays.length)return;const idP=new Map(gp.filter(x=>x.id).map(x=>[x.id,x]));
+ const actors=pl=>(pl.participants||[]).map(y=>idP.get(String(y.athlete&&y.athlete.id))).filter(Boolean);
  for(const pl of plays){const ty=String(pl.type&&pl.type.text||''),tx=String(pl.text||''),all=ty+' '+tx;
-  if(/technical/i.test(all)&&!/free throw|3 sec|three sec|delay|team|coach|bench|defensive 3/i.test(all)){const a=actors(pl)[0]||byName((/^(.+?)\s+technical/i.exec(tx)||[])[1]);if(a)a.st.tech++}
-  if(/flagrant.*type 2|flagrant 2/i.test(all)){const a=actors(pl)[0];if(a)a.st.ej=true}
-  if(/eject/i.test(all)){const a=actors(pl)[0]||byName((/^(.+?)\s+(?:is\s+)?ejected/i.exec(tx)||[])[1]);if(a)a.st.ej=true}}
- for(const p of gp)if(p.st.tech>=2)p.st.ej=true;
+  if(/technical/i.test(all)&&!/free throw|3 sec|three sec|delay|team|coach|bench|defensive 3/i.test(all)){const a=actors(pl)[0]||byName((/^(.+?)\s+technical/i.exec(tx)||[])[1]);if(a)a.stats.tech++}
+  if(/flagrant.*type 2|flagrant 2/i.test(all)){const a=actors(pl)[0];if(a)a.stats.ej=true}
+  if(/eject/i.test(all)){const a=actors(pl)[0]||byName((/^(.+?)\s+(?:is\s+)?ejected/i.exec(tx)||[])[1]);if(a)a.stats.ej=true}}
+ for(const x of gp)if(x.stats.tech>=2)x.stats.ej=true;
  if(g.state!=='in'||g.half)return;const per=g.period||1,sub=/^(.+?)\s+enters the game for\s+(.+?)\.?$/i,seen=new Map(),evs=[];
- for(const pl of plays){if((pl.period&&pl.period.number)!==per)continue;const m=sub.exec(String(pl.text||'').trim());
-  if(m){const a=byName(m[1]),b=byName(m[2]);if(a&&!seen.has(a))seen.set(a,'in');if(b&&!seen.has(b))seen.set(b,'on');evs.push([a,b])}
+ for(const pl of plays){if((pl.period&&pl.period.number)!==per)continue;const mm=sub.exec(String(pl.text||'').trim());
+  if(mm){const a=byName(mm[1]),b=byName(mm[2]);if(a&&!seen.has(a))seen.set(a,'in');if(b&&!seen.has(b))seen.set(b,'on');evs.push([a,b])}
   else for(const a of actors(pl))if(!seen.has(a))seen.set(a,'on')}
- const on=new Set([...seen].filter(([,v])=>v==='on').map(([p])=>p));
- for(const tid of [g.home.id,g.away.id]){let n=[...on].filter(p=>p.teamId===tid).length;if(n>=5)continue;
-  const pool=gp.filter(p=>p.teamId===tid&&!seen.has(p)&&!p.st.dnp&&(per===1?p.st.starter:p.st.mn>0)).sort((a,b)=>(b.st.starter-a.st.starter)||(b.st.mn-a.st.mn));
-  for(const p of pool){if(n>=5)break;on.add(p);n++}}
+ const on=new Set([...seen].filter(([,v])=>v==='on').map(([x])=>x));
+ for(const tid of [g.home.id,g.away.id]){let n=[...on].filter(x=>x.teamId===tid).length;if(n>=5)continue;
+  const pool=gp.filter(x=>x.teamId===tid&&!seen.has(x)&&!x.stats.dnp&&(per===1?x.stats.starter:x.stats.mn>0)).sort((a,b)=>(b.stats.starter-a.stats.starter)||(b.stats.mn-a.stats.mn));
+  for(const x of pool){if(n>=5)break;on.add(x);n++}}
  for(const [a,b] of evs){if(b)on.delete(b);if(a)on.add(a)}
- for(const p of on)p.st.on=true}
+ for(const x of on)x.stats.on=true}
+
+/* --- Your own API: serves the Sweatboard format directly ---
+   GET {url}/{sport}/live.json            -> {games:[Game with detail inside]}
+   GET {url}/{sport}/games/{id}.json      -> Detail   (only if a game has no detail inside)
+   GET {url}/{sport}/rosters/{teamId}.json -> {players:[{name,pos,inj}]}   (optional) */
+const SBAPI={name:'your stats API',base:()=>S.api.replace(/\/+$/,'')+'/'+SPORT,
+ async games(){const j=await getJSON(this.base()+'/live.json');return Array.isArray(j)?j:j.games||[]},
+ async detail(g){return getJSON(this.base()+'/games/'+encodeURIComponent(g.id)+'.json')},
+ async roster(t){const j=await getJSON(this.base()+'/rosters/'+encodeURIComponent(t.id)+'.json');return Array.isArray(j)?j:j.players||[]}};
+const PROV=()=>S.api?SBAPI:ESPN;
+
+/* --- Generic: read the Sweatboard format into the app --- */
+const team=t=>({id:String(t.id),abbr:t.abbr||String(t.id),name:t.name||t.abbr||String(t.id),score:+t.score||0});
+function normGame(x){return {id:String(x.id),date:x.date,state:['pre','in','post'].includes(x.state)?x.state:'pre',period:+x.period||0,clock:x.clock||'',clockSec:+x.clockSec||0,half:!!x.half,
+ home:team(x.home),away:team(x.away),poss:x.poss!=null&&!NBA?String(x.poss):null,rz:!NBA&&!!x.rz,down:x.down||''}}
+function applyDetail(g,d){if(!d)return;for(const p of S.players.values())if(p.gameId===g.id&&p.pos!=='DST')p.st=blank();
+ for(const x of d.players||[]){if(!x||!x.name)continue;const tid=String(x.teamId??''),tm=tid===g.home.id?g.home:tid===g.away.id?g.away:null;
+  const p=up(x.name,{team:x.team||(tm&&tm.abbr)||'',teamId:tid,gameId:g.id,pos:x.pos,force:!!x.pos});if(!p)continue;if(x.id)p.eid=String(x.id);
+  p.st=Object.assign(blank(),x.stats||{});if(!Array.isArray(p.st.fgD))p.st.fgD=[]}
+ if(!NBA){for(const p of S.players.values())if(p.gameId===g.id&&!p.pos&&active(p))p.pos=p.st.att>3?'QB':p.st.car>p.st.rec?'RB':'WR';
+  for(const x of d.dst||[]){const tid=String(x.teamId),t=tid===g.home.id?g.home:tid===g.away.id?g.away:null;if(!t)continue;const dp=S.players.get(norm(t.name));if(dp){dp.st=Object.assign(blank(),x.stats||{});dp.st.fgD=[]}}}
+ for(const i of d.injuries||[])if(i&&i.name&&i.status)S.inj.set(norm(i.name),i.status)}
 async function loadRoster(t,gid){if(rosterDone.has(t.id))return;rosterDone.add(t.id);
- try{const j=await getJSON(base()+'/teams/'+t.id+'/roster');for(const a of (j.athletes||[]).flatMap(x=>x.items?x.items:[x])){let pos=a.position&&a.position.abbreviation;if(pos==='FB')pos='RB';if(NBA?!pos:!['QB','RB','WR','TE','K'].includes(pos))continue;
-  const p=up(a.displayName||a.fullName,{pos,force:true,team:t.abbr,teamId:t.id,gameId:gid});const inj=(a.injuries||[])[0];if(p&&inj&&inj.status)p.inj=inj.status}}catch(e){}}
-async function liveCycle(){clearTimeout(timer);
- try{const sb=await getJSON(base()+'/scoreboard');
-  S.games=(sb.events||[]).map(parseEvent);S.gm=new Map(S.games.map(g=>[g.id,g]));
+ try{for(const a of await PROV().roster(t)){let pos=a.pos;if(pos==='FB')pos='RB';if(NBA?!pos:!['QB','RB','WR','TE','K'].includes(pos))continue;
+  const p=up(a.name,{pos,force:true,team:t.abbr,teamId:t.id,gameId:gid});if(p&&a.inj)p.inj=a.inj}}catch(e){}}
+async function liveCycle(){clearTimeout(timer);const pv=PROV();
+ try{const raw=await pv.games();const inl=new Map(raw.filter(x=>x&&x.detail).map(x=>[String(x.id),x.detail]));
+  S.games=raw.filter(x=>x&&x.id!=null&&x.home&&x.away).map(normGame);S.gm=new Map(S.games.map(g=>[g.id,g]));
   if(!NBA)for(const g of S.games)for(const t of [g.home,g.away]){const d=up(t.name,{pos:'DST',force:true,team:t.abbr,teamId:t.id,gameId:g.id});d.name=t.name}
   if(S.src!=='live'){S.src='live';S.props=LS.get(propsKey(),{});pickDay()}
   const need=S.games.filter(g=>g.state==='in'||!doneSum.has(g.id));
-  await Promise.all(need.map(async g=>{try{const j=await getJSON(base()+'/summary?event='+g.id);(NBA?parseNBA:parseSummary)(g,j);if(g.state!=='in')doneSum.add(g.id)}catch(e){}}));
+  await Promise.all(need.map(async g=>{try{applyDetail(g,inl.get(g.id)||await pv.detail(g));if(g.state!=='in')doneSum.add(g.id)}catch(e){}}));
   S.updated=new Date();S.msg='';reMatchContest();render();
   Promise.all(S.games.flatMap(g=>[loadRoster(g.home,g.id),loadRoster(g.away,g.id)])).then(()=>{reMatchContest();render()});
   timer=setTimeout(liveCycle,S.games.some(g=>g.state==='in')?30000:300000)}
  catch(e){if(S.src==='live'){S.msg='Connection hiccup. Retrying…';render();timer=setTimeout(liveCycle,30000)}
-  else startDemo('Couldn\'t reach the live stats feed from this page, so you\'re watching a simulated demo slate.')}}
+  else startDemo('Couldn\'t reach '+(S.api?'your stats API':'the live stats feed')+' from this page, so you\'re watching a simulated demo slate.')}}
+if(/[?&]sbdebug\b/.test(location.search))window.SB={ESPN,SBAPI,S};
 function pickDay(){const days=[...new Set(S.games.map(g=>dayKey(g.date)))].sort();const today=new Date().toLocaleDateString('en-CA');
  S.day=days.includes(today)?today:(days.find(d=>d>today)||days[days.length-1]||null)}
 
@@ -737,7 +775,9 @@ function propSheet(key){const p=S.players.get(key);if(!p)return;const sug=NBA?'b
  <div class="acts"><button class="btn pri" data-act="saveprop" data-key="${esc(key)}">Add prop</button><button class="btn" data-act="close">Cancel</button></div>`);
  $('#pS').addEventListener('change',e=>{if(e.target.value==='anyTD')$('#pL').value='0.5'})}
 function settingsSheet(){openSheet(`<h3>Settings</h3><p class="sub">Your stars, props and username stay on this device only.</p>
- <div class="fld"><label for="pxIn">Stats proxy (advanced, optional)</label><input id="pxIn" value="${esc(S.proxy)}" placeholder="https://your-proxy.example.com" autocomplete="off"></div>
+ <div class="fld"><label for="apiIn">Your stats API (optional)</label><input id="apiIn" value="${esc(S.api)}" placeholder="https://stats.yoursite.com" autocomplete="off" inputmode="url"></div>
+ <p class="note">For when you run your own stats server in the Sweatboard format. Leave blank to use ESPN's public feed.</p>
+ <div class="fld"><label for="pxIn">ESPN proxy (advanced, optional)</label><input id="pxIn" value="${esc(S.proxy)}" placeholder="https://your-proxy.example.com" autocomplete="off"></div>
  <p class="note">Leave this blank to read ESPN's feed directly. Only fill it in if your browser blocks the feed and you run your own pass-through proxy.</p>
  <div class="acts"><button class="btn pri" data-act="saveSet">Save and reload stats</button><button class="btn" data-act="clearAll">Clear stars and props</button><button class="btn" data-act="close">Close</button></div>`)}
 
@@ -768,7 +808,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-spor
  else if(a==='clearC'){S.contest=null;LS.set(SK('contest'),null);setMine();if(!S.lu)S.filter='all';closeSheet();render()}
  else if(a==='clearLu'){S.lu=null;LS.set(SK('lineups'),null);setMine();if(!S.contest)S.filter='all';closeSheet();render()}
  else if(a==='allE'){S.showAllE=!S.showAllE;render()}
- else if(a==='saveSet'){S.proxy=$('#pxIn').value.trim();LS.set('proxy',S.proxy);closeSheet();clearInterval(simT);S.src='';S.msg='';doneSum.clear();rosterDone.clear();liveCycle()}
+ else if(a==='saveSet'){S.proxy=$('#pxIn').value.trim();LS.set('proxy',S.proxy);S.api=$('#apiIn').value.trim();LS.set('api',S.api);setFoot();S.players.clear();S.games=[];S.gm=new Map();closeSheet();clearInterval(simT);S.src='';S.msg='';doneSum.clear();rosterDone.clear();liveCycle()}
  else if(a==='clearAll'){S.stars.clear();S.props={};LS.set(SK('stars'),[]);savePropsLS();closeSheet();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ph')){e.preventDefault();e.target.click()}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
@@ -782,7 +822,8 @@ $('#uplBtn').addEventListener('click',()=>uploadSheet());
 $('#setBtn').addEventListener('click',settingsSheet);
 
 /* ---------- start ---------- */
-if(NBA)$('#foot').textContent='Live stats come from ESPN\'s public feed, which isn\'t official and can lag by up to a minute. Prop chances are estimates, not betting advice.';
+function setFoot(){$('#foot').textContent=(S.api?'Live stats come from your stats API.':'Live stats come from ESPN\'s public feed, which isn\'t official and can lag by up to a minute.')+(NBA?'':' DST and kicker points are estimates.')+' Prop chances are estimates, not betting advice.'}
+setFoot();
 const savedC=LS.get(SK('contest'),null),savedL=LS.get(SK('lineups'),null);
 render();
 liveCycle().then(()=>{try{if(savedL&&!S.lu)loadData(savedL,false);if(savedC&&!S.contest)loadData(savedC,false);render()}catch(e){}});

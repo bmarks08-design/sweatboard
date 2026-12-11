@@ -1,0 +1,155 @@
+{
+ "games": [
+  {
+   "id": "401",
+   "date": "2026-12-11T15:25:18.397Z",
+   "state": "in",
+   "period": 3,
+   "clock": "4:12",
+   "clockSec": 252,
+   "half": false,
+   "home": {
+    "id": "21",
+    "abbr": "PHI",
+    "name": "Eagles",
+    "score": 21
+   },
+   "away": {
+    "id": "6",
+    "abbr": "DAL",
+    "name": "Cowboys",
+    "score": 17
+   },
+   "poss": "6",
+   "rz": true,
+   "down": "2nd & 6 at PHI 14",
+   "detail": {
+    "players": [
+     {
+      "name": "Dak Prescott",
+      "id": "1",
+      "teamId": "6",
+      "team": "DAL",
+      "pos": "QB",
+      "stats": {
+       "cmp": 18,
+       "att": 27,
+       "pYd": 231,
+       "pTD": 2,
+       "int": 1,
+       "twoPt": 1
+      }
+     },
+     {
+      "name": "CeeDee Lamb",
+      "id": "2",
+      "teamId": "6",
+      "team": "DAL",
+      "pos": "",
+      "stats": {
+       "rec": 1,
+       "tgt": 4,
+       "reYd": 23,
+       "reTD": 1
+      }
+     },
+     {
+      "name": "Jake Ferguson",
+      "id": "3",
+      "teamId": "6",
+      "team": "DAL",
+      "pos": "",
+      "stats": {
+       "rec": 5,
+       "tgt": 6,
+       "reYd": 48,
+       "twoPt": 1
+      }
+     },
+     {
+      "name": "Javonte Williams",
+      "id": "4",
+      "teamId": "6",
+      "team": "DAL",
+      "pos": "",
+      "stats": {
+       "car": 14,
+       "rYd": 102,
+       "fl": 1
+      }
+     },
+     {
+      "name": "Brandon Aubrey",
+      "id": "7",
+      "teamId": "6",
+      "team": "DAL",
+      "pos": "K",
+      "stats": {
+       "fgm": 2,
+       "fga": 2,
+       "fgLong": 52,
+       "fgD": [
+        52,
+        38
+       ],
+       "xpm": 2,
+       "xpa": 2
+      }
+     },
+     {
+      "name": "Jalen Hurts",
+      "id": "5",
+      "teamId": "21",
+      "team": "PHI",
+      "pos": "QB",
+      "stats": {
+       "cmp": 20,
+       "att": 28,
+       "pYd": 310,
+       "pTD": 1
+      }
+     },
+     {
+      "name": "Saquon Barkley",
+      "id": "6",
+      "teamId": "21",
+      "team": "PHI",
+      "pos": "RB",
+      "stats": {
+       "car": 18,
+       "rYd": 88,
+       "rTD": 2,
+       "twoPt": 1
+      }
+     }
+    ],
+    "dst": [
+     {
+      "teamId": "21",
+      "stats": {
+       "sk": 2,
+       "dInt": 1,
+       "dTD": 1,
+       "sf": 1,
+       "pa": 17
+      }
+     },
+     {
+      "teamId": "6",
+      "stats": {
+       "sk": 3,
+       "fr": 1,
+       "pa": 12
+      }
+     }
+    ],
+    "injuries": [
+     {
+      "name": "Jake Ferguson",
+      "status": "Questionable"
+     }
+    ]
+   }
+  }
+ ]
+}

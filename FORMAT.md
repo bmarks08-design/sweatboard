@@ -1,0 +1,79 @@
+# Sweatboard data format
+
+The app reads live stats in one shape, called the Sweatboard format. Where those stats come from is up to a **provider**. Today the provider is ESPN's public feed. To switch sources, you write a new provider or run your own stats server that serves this format. The rest of the app (DK/FD scoring, props, contest uploads, win outlook, root for/against, tags) doesn't change.
+
+## Using your own stats server
+
+In the app, open **Settings → Your stats API** and enter the server's base URL, e.g. `https://stats.yoursite.com`. The app then makes these requests:
+
+| Request | Returns | Required |
+|---|---|---|
+| `GET {url}/{sport}/live.json` | `{ "games": [Game, ...] }` | Yes |
+| `GET {url}/{sport}/games/{gameId}.json` | `Detail` | Only for games that have no `detail` inside `live.json` |
+| `GET {url}/{sport}/rosters/{teamId}.json` | `{ "players": [{ "name", "pos", "inj" }] }` | No, but it lets users find and star players before they record a stat, and it supplies positions and injuries |
+
+`{sport}` is `nfl` or `nba`. The server must send `Access-Control-Allow-Origin: *`, because the app calls it from the browser.
+
+The cheapest setup is to put every game's `detail` inside `live.json`. Then each phone makes **one request** per refresh, and that one file can sit on a CDN or a storage bucket. The app refreshes every 30 seconds while games are live and every 5 minutes otherwise.
+
+Working examples, built from ESPN data by the app's own ESPN provider: [`samples/nfl-live.json`](samples/nfl-live.json), [`samples/nba-live.json`](samples/nba-live.json).
+
+## Game
+
+```json
+{
+  "id": "501", "date": "2026-12-11T00:10:00Z",
+  "state": "in",                     // "pre" | "in" | "post"
+  "period": 3, "clock": "5:00", "clockSec": 300, "half": false,
+  "home": { "id": "25", "abbr": "OKC", "name": "Thunder", "score": 80 },
+  "away": { "id": "7",  "abbr": "DEN", "name": "Nuggets", "score": 78 },
+  "poss": "7",                       // NFL only: team id with the ball, or null
+  "rz": false,                       // NFL only: in the red zone
+  "down": "2nd & 6 at PHI 14",       // NFL only, optional
+  "detail": { ... }                  // optional Detail, see below
+}
+```
+
+The NFL team `name` must be the nickname ("Eagles"), because DraftKings names a team's DST that way.
+
+## Detail
+
+```json
+{
+  "players":  [ { "name": "Jalen Hurts", "id": "123", "teamId": "21", "team": "PHI", "pos": "QB", "stats": { ... } } ],
+  "dst":      [ { "teamId": "21", "stats": { "sk": 2, "dInt": 1, "fr": 0, "dTD": 1, "sf": 0, "pa": 17 } } ],
+  "injuries": [ { "name": "Jake Ferguson", "status": "Questionable" } ]
+}
+```
+
+`dst` is NFL only. Each entry in `players` is a full replacement for that player's stats, not an increment. Leave out any stat that is zero.
+
+### NFL player stats
+
+| Key | Meaning | Key | Meaning |
+|---|---|---|---|
+| `cmp` `att` | completions / attempts | `pYd` `pTD` `int` | pass yards, TDs, interceptions |
+| `car` `rYd` `rTD` | carries, rush yards, rush TDs | `tgt` `rec` `reYd` `reTD` | targets, catches, rec yards, rec TDs |
+| `fl` | fumbles lost | `retTD` | kick/punt return TDs |
+| `twoPt` | 2-pt conversions (passer, runner or catcher) | | |
+| `fgm` `fga` `fgLong` | kicker FGs made, attempted, longest | `fgD` | list of each made FG's distance, e.g. `[52, 38]` |
+| `xpm` `xpa` | extra points made, attempted | | |
+
+### NFL DST stats
+
+`sk` sacks · `dInt` interceptions · `fr` fumble recoveries · `dTD` defensive and return TDs · `sf` safeties · `pa` points allowed, by DraftKings rules: leave out defensive TDs and safeties scored against this defense.
+
+### NBA player stats
+
+| Key | Meaning | Key | Meaning |
+|---|---|---|---|
+| `mn` | minutes | `bp` | points |
+| `bFgm` `bFga` | FG made / attempted | `tpm` `tpa` | 3PT made / attempted |
+| `ftm` `fta` | FT made / attempted | `reb` `ast` `stl` `blk` `to` | rebounds, assists, steals, blocks, turnovers |
+| `pf` | personal fouls | `tech` | technical fouls |
+| `ej` | `true` if ejected | `on` | `true` if on the floor right now |
+| `starter` | `true` if he started | `dnp` | `true` if he didn't play |
+
+## What the app does with it
+
+The app works out everything else itself: DK and FD points, bonuses, Captain/MVP multipliers, foul trouble, prop odds, contest ranks and the win outlook. A provider only reports what happened in the game. It never calculates fantasy points.

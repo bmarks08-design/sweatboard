@@ -1,0 +1,394 @@
+{
+ "games": [
+  {
+   "id": "501",
+   "date": "2026-12-11T15:24:41.777Z",
+   "state": "in",
+   "period": 3,
+   "clock": "5:00",
+   "clockSec": 300,
+   "half": false,
+   "home": {
+    "id": "25",
+    "abbr": "OKC",
+    "name": "Thunder",
+    "score": 80
+   },
+   "away": {
+    "id": "7",
+    "abbr": "DEN",
+    "name": "Nuggets",
+    "score": 78
+   },
+   "down": "",
+   "detail": {
+    "players": [
+     {
+      "name": "Nikola Jokić",
+      "id": "1",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "C",
+      "stats": {
+       "mn": 30,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 2,
+       "on": true,
+       "starter": true
+      }
+     },
+     {
+      "name": "Jamal Murray",
+      "id": "2",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "PG",
+      "stats": {
+       "mn": 28,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 3,
+       "on": true,
+       "starter": true
+      }
+     },
+     {
+      "name": "Aaron Gordon",
+      "id": "3",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "PF",
+      "stats": {
+       "mn": 25,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 6,
+       "starter": true
+      }
+     },
+     {
+      "name": "Cameron Johnson",
+      "id": "8",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "SF",
+      "stats": {
+       "mn": 22,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 1,
+       "on": true,
+       "starter": true
+      }
+     },
+     {
+      "name": "Christian Braun",
+      "id": "9",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "SG",
+      "stats": {
+       "mn": 20,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 1,
+       "on": true,
+       "starter": true
+      }
+     },
+     {
+      "name": "Peyton Watson",
+      "id": "5",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "SF",
+      "stats": {
+       "mn": 8,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 1,
+       "on": true
+      }
+     },
+     {
+      "name": "Julian Strawther",
+      "id": "6",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "SG",
+      "stats": {
+       "mn": 10,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1
+      }
+     },
+     {
+      "name": "Zeke Nnaji",
+      "id": "7",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "PF",
+      "stats": {
+       "mn": 6,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 2
+      }
+     },
+     {
+      "name": "DaRon Holmes II",
+      "id": "4",
+      "teamId": "7",
+      "team": "DEN",
+      "pos": "PF",
+      "stats": {
+       "dnp": true
+      }
+     },
+     {
+      "name": "Shai Gilgeous-Alexander",
+      "id": "10",
+      "teamId": "25",
+      "team": "OKC",
+      "pos": "PG",
+      "stats": {
+       "mn": 29,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 3,
+       "on": true,
+       "starter": true
+      }
+     },
+     {
+      "name": "Chet Holmgren",
+      "id": "11",
+      "teamId": "25",
+      "team": "OKC",
+      "pos": "C",
+      "stats": {
+       "mn": 24,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 4,
+       "starter": true
+      }
+     },
+     {
+      "name": "Jalen Williams",
+      "id": "12",
+      "teamId": "25",
+      "team": "OKC",
+      "pos": "SF",
+      "stats": {
+       "mn": 26,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 1,
+       "on": true,
+       "starter": true
+      }
+     },
+     {
+      "name": "Luguentz Dort",
+      "id": "13",
+      "teamId": "25",
+      "team": "OKC",
+      "pos": "SG",
+      "stats": {
+       "mn": 22,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 2,
+       "tech": 1,
+       "on": true,
+       "starter": true
+      }
+     },
+     {
+      "name": "Isaiah Hartenstein",
+      "id": "14",
+      "teamId": "25",
+      "team": "OKC",
+      "pos": "C",
+      "stats": {
+       "mn": 14,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 1,
+       "on": true,
+       "starter": true
+      }
+     },
+     {
+      "name": "Alex Caruso",
+      "id": "15",
+      "teamId": "25",
+      "team": "OKC",
+      "pos": "SG",
+      "stats": {
+       "mn": 12,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 1,
+       "tech": 2,
+       "ej": true
+      }
+     },
+     {
+      "name": "Cason Wallace",
+      "id": "16",
+      "teamId": "25",
+      "team": "OKC",
+      "pos": "PG",
+      "stats": {
+       "mn": 9,
+       "bp": 10,
+       "bFgm": 4,
+       "bFga": 8,
+       "tpm": 1,
+       "tpa": 2,
+       "ftm": 1,
+       "fta": 2,
+       "reb": 5,
+       "ast": 3,
+       "stl": 1,
+       "to": 1,
+       "pf": 1,
+       "on": true
+      }
+     }
+    ],
+    "dst": [],
+    "injuries": []
+   }
+  }
+ ]
+}
