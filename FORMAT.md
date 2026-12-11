@@ -31,6 +31,8 @@ Working examples, built from ESPN data by the app's own ESPN provider: [`samples
   "rz": false,                       // NFL only: in the red zone
   "down": "2nd & 6 at PHI 14",       // NFL only, optional
   "pp": "6",                         // NHL only: team id on the power play, or null
+  "inh": "top",                      // MLB only: "top" | "bot" | "mid" | "end" of the inning in `period`
+  "sit": { "outs": 1, "b1": "l2", "b2": "", "b3": "" },  // MLB only: outs and who is on base (player ids), optional
   "detail": { ... }                  // optional Detail, see below
 }
 ```
@@ -90,6 +92,42 @@ Skater positions are `C`, `W` (LW and RW count as W) or `D`. Goalies are `G`.
 | `so` | goalie shutout: `true` once final, if he played the whole game | | |
 
 A `Detail` for an NHL game can also carry `"pp"` (the team id on the power play). The app uses it for the scoreboard marker and the PP tag.
+
+### MLB player stats
+
+Positions are `P`, `C`, `1B`, `2B`, `3B`, `SS` or `OF`. Send `DH` hitters with their fielding position, or leave `pos` empty and let the app take it from DK/FD's file.
+
+Hitting:
+
+| Key | Meaning | Key | Meaning |
+|---|---|---|---|
+| `ab` `h` | at bats, hits (all hits, including extra-base hits) | `h2` `h3` `hr` | doubles, triples, home runs |
+| `r` `rbi` | runs, RBIs | `bb` `hbp` | walks, hit by pitch |
+| `sb` | stolen bases | `bk` | strikeouts (display only) |
+| `bo` | batting-order slot, 1 to 9 | | |
+
+Pitching:
+
+| Key | Meaning | Key | Meaning |
+|---|---|---|---|
+| `outs` | outs recorded (IP × 3, so 5.1 IP = 16) | `pc` | pitches thrown |
+| `pH` `pR` `pER` | hits, runs, earned runs allowed | `pBB` `pHBP` `pK` | walks, hit batters, strikeouts |
+| `pW` `pL` `pSV` | `1` for the win, loss or save | `pCG` `pSHO` `pNH` | `1` for a complete game, shutout, no-hitter (once final) |
+
+Lineup changes and the live situation (all optional, but they drive the tags):
+
+| Key | Meaning |
+|---|---|
+| `sub` | how he came in: `"PH"`, `"PR"`, `"RP"` (relief pitcher) or `"DEF"` (defensive sub) |
+| `subFor` | name of the player he replaced |
+| `out` `outWhy` | `true` once he has left the game; `outWhy` is `"PH"`, `"PR"`, `"pulled"` (pitcher) or `"sub"` |
+| `ej` | `true` if ejected |
+| `up` | `1` at bat, `2` on deck, `3` in the hole (`lead: true` with `1` when he leads off the next half-inning) |
+| `base` | `1`, `2` or `3` if he is on that base now |
+| `pitching` | `true` for the pitcher on the mound now |
+| `role` | `"off"` if his team is batting, `"def"` if it is fielding |
+
+A `Detail` for an MLB game can also carry `"inh"` and `"sit"`, which update the game's inning half and situation.
 
 ## What the app does with it
 

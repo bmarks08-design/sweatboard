@@ -1,0 +1,438 @@
+{
+ "games": [
+  {
+   "id": "801",
+   "date": "2026-12-11T15:51:32.590Z",
+   "state": "in",
+   "period": 6,
+   "clock": "",
+   "clockSec": 0,
+   "half": false,
+   "home": {
+    "id": "19",
+    "abbr": "LAD",
+    "name": "Dodgers",
+    "score": 4
+   },
+   "away": {
+    "id": "10",
+    "abbr": "NYY",
+    "name": "Yankees",
+    "score": 3
+   },
+   "inh": "bot",
+   "sit": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 1,
+    "b1": "l2",
+    "b2": "",
+    "b3": "",
+    "batter": "l3",
+    "pitcher": "y11",
+    "dueUp": []
+   },
+   "dec": {
+    "w": null,
+    "l": null,
+    "s": null
+   },
+   "poss": null,
+   "rz": false,
+   "down": "",
+   "detail": {
+    "players": [
+     {
+      "name": "Anthony Volpe",
+      "id": "y1",
+      "teamId": "10",
+      "team": "NYY",
+      "pos": "SS",
+      "stats": {
+       "ab": 3,
+       "h": 1,
+       "r": 1,
+       "bk": 1,
+       "bo": 1,
+       "role": "def"
+      }
+     },
+     {
+      "name": "Aaron Judge",
+      "id": "y2",
+      "teamId": "10",
+      "team": "NYY",
+      "pos": "OF",
+      "stats": {
+       "ab": 3,
+       "h": 2,
+       "h2": 1,
+       "rbi": 1,
+       "r": 1,
+       "hbp": 1,
+       "bo": 2,
+       "role": "def"
+      }
+     },
+     {
+      "name": "Giancarlo Stanton",
+      "id": "y3",
+      "teamId": "10",
+      "team": "NYY",
+      "pos": "DH",
+      "stats": {
+       "ej": true,
+       "ab": 2,
+       "bk": 2,
+       "bo": 3
+      }
+     },
+     {
+      "name": "Cody Bellinger",
+      "id": "y4",
+      "teamId": "10",
+      "team": "NYY",
+      "pos": "OF",
+      "stats": {
+       "ab": 3,
+       "h": 1,
+       "hr": 1,
+       "rbi": 2,
+       "r": 1,
+       "bo": 4,
+       "role": "def"
+      }
+     },
+     {
+      "name": "Max Fried",
+      "id": "y10",
+      "teamId": "10",
+      "team": "NYY",
+      "pos": "P",
+      "stats": {
+       "outs": 15,
+       "pH": 4,
+       "pR": 3,
+       "pER": 3,
+       "pBB": 1,
+       "pK": 6,
+       "pc": 92,
+       "out": true,
+       "outWhy": "pulled"
+      }
+     },
+     {
+      "name": "Devin Williams",
+      "id": "y11",
+      "teamId": "10",
+      "team": "NYY",
+      "pos": "P",
+      "stats": {
+       "outs": 2,
+       "pK": 1,
+       "pc": 11,
+       "sub": "RP",
+       "subFor": "Max Fried",
+       "pitching": true,
+       "role": "def"
+      }
+     },
+     {
+      "name": "Shohei Ohtani",
+      "id": "l1",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "DH",
+      "stats": {
+       "ab": 2,
+       "h": 2,
+       "hr": 1,
+       "rbi": 2,
+       "r": 2,
+       "bb": 1,
+       "sb": 1,
+       "bo": 1,
+       "role": "off"
+      }
+     },
+     {
+      "name": "Mookie Betts",
+      "id": "l2",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "SS",
+      "stats": {
+       "ab": 3,
+       "h": 1,
+       "r": 1,
+       "bk": 1,
+       "bo": 2,
+       "base": 1,
+       "role": "off"
+      }
+     },
+     {
+      "name": "Freddie Freeman",
+      "id": "l3",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "1B",
+      "stats": {
+       "ab": 3,
+       "h": 1,
+       "rbi": 1,
+       "bo": 3,
+       "up": 1,
+       "role": "off"
+      }
+     },
+     {
+      "name": "Teoscar Hernandez",
+      "id": "l4",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "OF",
+      "stats": {
+       "ab": 3,
+       "bk": 2,
+       "bo": 4,
+       "up": 2,
+       "role": "off"
+      }
+     },
+     {
+      "name": "Will Smith",
+      "id": "l5",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "C",
+      "stats": {
+       "ab": 2,
+       "r": 1,
+       "bb": 1,
+       "bo": 5,
+       "up": 3,
+       "role": "off"
+      }
+     },
+     {
+      "name": "Max Muncy",
+      "id": "l6",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "3B",
+      "stats": {
+       "ab": 2,
+       "bk": 1,
+       "bo": 6,
+       "out": true,
+       "outWhy": "PH"
+      }
+     },
+     {
+      "name": "Kike Hernandez",
+      "id": "l9",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "3B",
+      "stats": {
+       "bo": 6,
+       "sub": "PH",
+       "subFor": "Max Muncy",
+       "role": "off"
+      }
+     },
+     {
+      "name": "Tommy Edman",
+      "id": "l7",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "2B",
+      "stats": {
+       "ab": 2,
+       "h": 1,
+       "rbi": 1,
+       "bo": 7,
+       "role": "off"
+      }
+     },
+     {
+      "name": "Yoshinobu Yamamoto",
+      "id": "l10",
+      "teamId": "19",
+      "team": "LAD",
+      "pos": "P",
+      "stats": {
+       "outs": 16,
+       "pH": 3,
+       "pR": 3,
+       "pER": 1,
+       "pBB": 1,
+       "pHBP": 1,
+       "pK": 7,
+       "pc": 80
+      }
+     }
+    ],
+    "dst": [],
+    "injuries": [],
+    "inh": "bot",
+    "sit": {
+     "balls": 1,
+     "strikes": 2,
+     "outs": 1,
+     "b1": "l2",
+     "b2": "",
+     "b3": "",
+     "batter": "l3",
+     "pitcher": "y11",
+     "dueUp": []
+    }
+   }
+  },
+  {
+   "id": "802",
+   "date": "2026-12-11T15:51:32.591Z",
+   "state": "post",
+   "period": 9,
+   "clock": "",
+   "clockSec": 0,
+   "half": false,
+   "home": {
+    "id": "21",
+    "abbr": "NYM",
+    "name": "Mets",
+    "score": 0
+   },
+   "away": {
+    "id": "22",
+    "abbr": "PHI",
+    "name": "Phillies",
+    "score": 2
+   },
+   "inh": "",
+   "sit": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0,
+    "b1": "",
+    "b2": "",
+    "b3": "",
+    "batter": "",
+    "pitcher": "",
+    "dueUp": []
+   },
+   "dec": {
+    "w": {
+     "id": "p10",
+     "name": "Zack Wheeler"
+    },
+    "l": {
+     "id": "n10",
+     "name": "Kodai Senga"
+    },
+    "s": null
+   },
+   "poss": null,
+   "rz": false,
+   "down": "",
+   "detail": {
+    "players": [
+     {
+      "name": "Kyle Schwarber",
+      "id": "p1",
+      "teamId": "22",
+      "team": "PHI",
+      "pos": "DH",
+      "stats": {
+       "ab": 4,
+       "h": 1,
+       "hr": 1,
+       "rbi": 1,
+       "r": 1,
+       "bk": 2,
+       "bo": 1
+      }
+     },
+     {
+      "name": "Zack Wheeler",
+      "id": "p10",
+      "teamId": "22",
+      "team": "PHI",
+      "pos": "P",
+      "stats": {
+       "outs": 27,
+       "pH": 3,
+       "pBB": 1,
+       "pK": 11,
+       "pc": 108,
+       "pW": 1,
+       "pCG": 1,
+       "pSHO": 1
+      }
+     },
+     {
+      "name": "Francisco Lindor",
+      "id": "n1",
+      "teamId": "21",
+      "team": "NYM",
+      "pos": "SS",
+      "stats": {
+       "ab": 4,
+       "h": 1,
+       "bk": 1,
+       "bo": 1
+      }
+     },
+     {
+      "name": "Kodai Senga",
+      "id": "n10",
+      "teamId": "21",
+      "team": "NYM",
+      "pos": "P",
+      "stats": {
+       "outs": 18,
+       "pH": 5,
+       "pR": 2,
+       "pER": 2,
+       "pBB": 2,
+       "pK": 7,
+       "pc": 98,
+       "pL": 1,
+       "out": true,
+       "outWhy": "pulled"
+      }
+     },
+     {
+      "name": "Edwin Diaz",
+      "id": "n11",
+      "teamId": "21",
+      "team": "NYM",
+      "pos": "P",
+      "stats": {
+       "outs": 9,
+       "pK": 4,
+       "pc": 40,
+       "sub": "RP",
+       "subFor": "Kodai Senga"
+      }
+     }
+    ],
+    "dst": [],
+    "injuries": [],
+    "inh": "",
+    "sit": {
+     "balls": 0,
+     "strikes": 0,
+     "outs": 0,
+     "b1": "",
+     "b2": "",
+     "b3": "",
+     "batter": "",
+     "pitcher": "",
+     "dueUp": []
+    }
+   }
+  }
+ ]
+}
