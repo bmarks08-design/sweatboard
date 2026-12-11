@@ -227,14 +227,14 @@ function pts(p,site){const s=p.st,g=S.gm.get(p.gameId);if(!g&&p.fileFp!=null&&si
  if(site==='dk')v+=s.rec-s.fl+(s.pYd>=300?3:0)+(s.rYd>=100?3:0)+(s.reYd>=100?3:0);else v+=s.rec*.5-s.fl*2;
  return r2(v)}
 function statLine(p){const s=p.st,a=[];if(!S.gm.get(p.gameId)&&p.fileFp!=null)return `${fmt(p.fileFp)} DK pts from your contest file${p.fileR!=null?' · '+(p.fileR<=.01?'game over':Math.round(p.fileR*100)+'% of game left'):''}`;
- if(p.pos==='DST'){const g=S.gm.get(p.gameId);if(!g||g.state==='pre')return 'Kickoff '+gStat(g);a.push(s.sk+' sack'+(s.sk==1?'':'s'));if(s.dInt)a.push(s.dInt+' INT');if(s.fr)a.push(s.fr+' FR');if(s.dTD)a.push(s.dTD+' TD');a.push(s.pa+' pts allowed');return a.join(' · ')}
+ if(p.pos==='DST'){const g=S.gm.get(p.gameId);if(!g||g.state==='pre')return 'Kickoff '+gStat(g);a.push(s.sk+' sack'+(s.sk==1?'':'s'));if(s.dInt)a.push(s.dInt+' INT');if(s.fr)a.push(s.fr+' FR');if(s.dTD)a.push(s.dTD+' TD');if(s.sf)a.push(s.sf+' safety');a.push(s.pa+' pts allowed');return a.join(' · ')}
  if(p.pos==='K')return `${s.fgm}/${s.fga} FG${s.fgD.length?' ('+s.fgD.join(', ')+' yds)':s.fgm?' (long '+s.fgLong+')':''} · ${s.xpm}/${s.xpa} XP`;
  if(s.att)a.push(`${s.cmp}/${s.att} · ${s.pYd} pass yds${s.pTD?' · '+s.pTD+' TD':''}${s.int?' · '+s.int+' INT':''}`);
  if(s.rec||s.tgt||s.reYd)a.push(`${s.tgt?s.tgt+' tgt · ':''}${s.rec} rec ${s.reYd} yds${s.reTD?' '+s.reTD+' TD':''}`);
  if(s.car)a.push(`${s.car} car ${s.rYd} yds${s.rTD?' '+s.rTD+' TD':''}`);
  if(s.retTD)a.push(s.retTD+' return TD');if(s.twoPt)a.push(s.twoPt+' two-pt');if(s.fl)a.push(s.fl+' fum lost');
  return a.join(' · ')||'No stats yet'}
-function active(p){const g=S.gm.get(p.gameId);if(p.pos==='DST')return !!g&&g.state!=='pre';const s=p.st;return !!(s.att||s.car||s.rec||s.tgt||s.fga||s.xpa||s.retTD||s.fl)}
+function active(p){const g=S.gm.get(p.gameId);if(p.pos==='DST')return !!g&&g.state!=='pre';const s=p.st;return !!(s.att||s.car||s.rec||s.tgt||s.fga||s.xpa||s.retTD||s.fl||s.twoPt)}
 
 /* ---------- game helpers ---------- */
 function remain(g){if(!g||g.state==='pre')return 1;if(g.state==='post')return 0;if(g.half)return .5;const p=g.period||1;if(p>4)return .03;return Math.max(0,((4-p)*900+(g.clockSec||0))/3600)}
@@ -295,9 +295,10 @@ function parseSummary(g,j){const bx=j.boxscore||{};
     }}}}
  for(const p of S.players.values())if(p.gameId===g.id&&!p.pos&&active(p))p.pos=p.st.att>3?'QB':p.st.car>p.st.rec?'RB':'WR';
  const ts={};for(const t of bx.teams||[]){const m={};for(const s of t.statistics||[])m[s.name]=s.displayValue;ts[String(t.team&&t.team.id)]=m}
+ const sfBy={};for(const sp of j.scoringPlays||[]){const ty=sp.type||{};if((/^safety$/i.test(ty.text||'')||ty.abbreviation==='SF'||(!ty.text&&/\bsafety\b/i.test(sp.text||'')))&&sp.team&&sp.team.id!=null){const id=String(sp.team.id);sfBy[id]=(sfBy[id]||0)+1}}
  for(const [me,opp] of [[g.home,g.away],[g.away,g.home]]){const d=S.players.get(norm(me.name));if(!d)continue;const o=ts[opp.id]||{};const st=blank();
   st.sk=parseInt(String(o.sacksYardsLost||'0').split('-')[0])||0;st.dInt=parseInt(o.interceptions)||0;st.fr=parseInt(o.fumblesLost)||0;
-  st.dTD=Math.max(defTD[me.id]||0,intTD[me.id]||0)+(retTD[me.id]||0);st.pa=Math.max(0,opp.score-7*Math.max(defTD[opp.id]||0,intTD[opp.id]||0));d.st=st}
+  st.dTD=Math.max(defTD[me.id]||0,intTD[me.id]||0)+(retTD[me.id]||0);st.sf=sfBy[me.id]||0;st.pa=Math.max(0,opp.score-7*Math.max(defTD[opp.id]||0,intTD[opp.id]||0)-2*(sfBy[opp.id]||0));d.st=st}
  for(const sp of j.scoringPlays||[]){const tx=sp.text||'';const m=/^(.+?)\s+(\d+)\s*(?:Yd|Yard)s?\s+Field Goal/i.exec(tx);if(m){const p=S.players.get(matchKey(m[1]));if(p&&p.gameId===g.id)p.st.fgD.push(+m[2])}
   const add2=n=>{const p=S.players.get(matchKey(n.trim()));if(p&&p.gameId===g.id)p.st.twoPt++};
   let t2=/\(([^()]+?)\s+pass\s+to\s+([^()]+?)\s+for\s+(?:a\s+)?two-point conversion\)/i.exec(tx);if(t2){add2(t2[1]);add2(t2[2])}
