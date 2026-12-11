@@ -207,7 +207,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('sb.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sb.'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const norm=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.'’`]/g,'').replace(/-/g,' ').replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/\s+/g,' ').trim();
-const blank=()=>({cmp:0,att:0,pYd:0,pTD:0,int:0,car:0,rYd:0,rTD:0,rec:0,tgt:0,reYd:0,reTD:0,fl:0,retTD:0,fgm:0,fga:0,fgLong:0,fgD:[],xpm:0,xpa:0,sk:0,dInt:0,fr:0,dTD:0,sf:0,pa:0});
+const blank=()=>({cmp:0,att:0,pYd:0,pTD:0,int:0,car:0,rYd:0,rTD:0,rec:0,tgt:0,reYd:0,reTD:0,fl:0,retTD:0,fgm:0,fga:0,fgLong:0,fgD:[],twoPt:0,xpm:0,xpa:0,sk:0,dInt:0,fr:0,dTD:0,sf:0,pa:0});
 const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
 const fmt=x=>(Math.round(x*10)/10).toFixed(1);
 
@@ -223,7 +223,7 @@ const BALL=rz=>`<svg class="ball${rz?' rz':''}" viewBox="0 0 26 16" role="img" a
 function pts(p,site){const s=p.st,g=S.gm.get(p.gameId);if(!g&&p.fileFp!=null&&site==='dk')return p.fileFp;
  if(p.pos==='DST'){if(!g||g.state==='pre')return 0;const pa=s.pa;let v=s.sk+s.dInt*2+s.fr*2+s.dTD*6+s.sf*2;v+=pa===0?10:pa<=6?7:pa<=13?4:pa<=20?1:pa<=27?0:pa<=34?-1:-4;return v}
  if(p.pos==='K'){let v=s.xpm;if(s.fgD.length===s.fgm)s.fgD.forEach(d=>v+=d>=50?5:d>=40?4:3);else v+=s.fgm*3+(s.fgm&&s.fgLong>=50?2:s.fgm&&s.fgLong>=40?1:0);return v}
- let v=s.pYd*.04+s.pTD*4-s.int+s.rYd*.1+s.rTD*6+s.reYd*.1+s.reTD*6+s.retTD*6;
+ let v=s.pYd*.04+s.pTD*4-s.int+s.rYd*.1+s.rTD*6+s.reYd*.1+s.reTD*6+s.retTD*6+s.twoPt*2;
  if(site==='dk')v+=s.rec-s.fl+(s.pYd>=300?3:0)+(s.rYd>=100?3:0)+(s.reYd>=100?3:0);else v+=s.rec*.5-s.fl*2;
  return r2(v)}
 function statLine(p){const s=p.st,a=[];if(!S.gm.get(p.gameId)&&p.fileFp!=null)return `${fmt(p.fileFp)} DK pts from your contest file${p.fileR!=null?' · '+(p.fileR<=.01?'game over':Math.round(p.fileR*100)+'% of game left'):''}`;
@@ -232,7 +232,7 @@ function statLine(p){const s=p.st,a=[];if(!S.gm.get(p.gameId)&&p.fileFp!=null)re
  if(s.att)a.push(`${s.cmp}/${s.att} · ${s.pYd} pass yds${s.pTD?' · '+s.pTD+' TD':''}${s.int?' · '+s.int+' INT':''}`);
  if(s.rec||s.tgt||s.reYd)a.push(`${s.tgt?s.tgt+' tgt · ':''}${s.rec} rec ${s.reYd} yds${s.reTD?' '+s.reTD+' TD':''}`);
  if(s.car)a.push(`${s.car} car ${s.rYd} yds${s.rTD?' '+s.rTD+' TD':''}`);
- if(s.retTD)a.push(s.retTD+' return TD');if(s.fl)a.push(s.fl+' fum lost');
+ if(s.retTD)a.push(s.retTD+' return TD');if(s.twoPt)a.push(s.twoPt+' two-pt');if(s.fl)a.push(s.fl+' fum lost');
  return a.join(' · ')||'No stats yet'}
 function active(p){const g=S.gm.get(p.gameId);if(p.pos==='DST')return !!g&&g.state!=='pre';const s=p.st;return !!(s.att||s.car||s.rec||s.tgt||s.fga||s.xpa||s.retTD||s.fl)}
 
@@ -297,8 +297,11 @@ function parseSummary(g,j){const bx=j.boxscore||{};
  const ts={};for(const t of bx.teams||[]){const m={};for(const s of t.statistics||[])m[s.name]=s.displayValue;ts[String(t.team&&t.team.id)]=m}
  for(const [me,opp] of [[g.home,g.away],[g.away,g.home]]){const d=S.players.get(norm(me.name));if(!d)continue;const o=ts[opp.id]||{};const st=blank();
   st.sk=parseInt(String(o.sacksYardsLost||'0').split('-')[0])||0;st.dInt=parseInt(o.interceptions)||0;st.fr=parseInt(o.fumblesLost)||0;
-  st.dTD=Math.max(defTD[me.id]||0,intTD[me.id]||0)+(retTD[me.id]||0);st.pa=opp.score;d.st=st}
- for(const sp of j.scoringPlays||[]){const m=/^(.+?)\s+(\d+)\s*(?:Yd|Yard)s?\s+Field Goal/i.exec(sp.text||'');if(m){const p=S.players.get(matchKey(m[1]));if(p&&p.gameId===g.id)p.st.fgD.push(+m[2])}}
+  st.dTD=Math.max(defTD[me.id]||0,intTD[me.id]||0)+(retTD[me.id]||0);st.pa=Math.max(0,opp.score-7*Math.max(defTD[opp.id]||0,intTD[opp.id]||0));d.st=st}
+ for(const sp of j.scoringPlays||[]){const tx=sp.text||'';const m=/^(.+?)\s+(\d+)\s*(?:Yd|Yard)s?\s+Field Goal/i.exec(tx);if(m){const p=S.players.get(matchKey(m[1]));if(p&&p.gameId===g.id)p.st.fgD.push(+m[2])}
+  const add2=n=>{const p=S.players.get(matchKey(n.trim()));if(p&&p.gameId===g.id)p.st.twoPt++};
+  let t2=/\(([^()]+?)\s+pass\s+to\s+([^()]+?)\s+for\s+(?:a\s+)?two-point conversion\)/i.exec(tx);if(t2){add2(t2[1]);add2(t2[2])}
+  else if(t2=/\(([^()]+?)\s+(?:run|rush)\s+for\s+(?:a\s+)?two-point conversion\)/i.exec(tx))add2(t2[1])}
  for(const t of j.injuries||[])for(const i of t.injuries||[]){const nm=i.athlete&&i.athlete.displayName;if(nm&&i.status)S.inj.set(norm(nm),i.status)}}
 async function loadRoster(t,gid){if(rosterDone.has(t.id))return;rosterDone.add(t.id);
  try{const j=await getJSON(base()+'/teams/'+t.id+'/roster');for(const grp of j.athletes||[])for(const a of grp.items||[]){let pos=a.position&&a.position.abbreviation;if(pos==='FB')pos='RB';if(!['QB','RB','WR','TE','K'].includes(pos))continue;
