@@ -390,10 +390,13 @@ function matchKey0(name){let k=norm(name);if(S.players.has(k))return k;const k2=
 let timer=null;const doneSum=new Set(),rosterDone=new Set();
 async function getJSON(u){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(u,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 
+/* Daily sports (NBA, NHL, MLB, college basketball) ask ESPN for today's date on the phone, because ESPN's default day can lag until midday.
+   Until 6 AM the app keeps showing last night's slate, so late games can be followed to the end. */
+const sportsDay=()=>{const d=new Date(Date.now()-6*3600e3);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
 /* --- ESPN provider: the only code that knows ESPN's JSON --- */
 const ESPN={name:'ESPN',
  base:()=>(S.proxy||'https://site.api.espn.com').replace(/\/+$/,'')+'/apis/site/v2/sports/'+(MLB?'baseball/mlb':NHL?'hockey/nhl':CBB?'basketball/mens-college-basketball':CFB?'football/college-football':NBA?'basketball/nba':'football/nfl'),
- async games(){const j=await getJSON(this.base()+'/scoreboard'+(CFB?'?groups=80&limit=300':CBB?'?groups=50&limit=500':''));return (j.events||[]).map(espnEvent)},
+ async games(){const q=[CFB?'groups=80&limit=300':CBB?'groups=50&limit=500':'',NFL?'':'dates='+sportsDay()].filter(Boolean).join('&');const j=await getJSON(this.base()+'/scoreboard'+(q?'?'+q:''));return (j.events||[]).map(espnEvent)},
  async detail(g){const j=await getJSON(this.base()+'/summary?event='+encodeURIComponent(g.id));return MLB?espnMLB(g,j):NHL?espnNHL(g,j):NBA?espnNBA(g,j):espnNFL(g,j)},
  async roster(t){const j=await getJSON(this.base()+'/teams/'+encodeURIComponent(t.id)+'/roster');
   return (j.athletes||[]).flatMap(x=>x.items?x.items:[x]).map(a=>({name:a.displayName||a.fullName,pos:(a.position&&a.position.abbreviation)||'',inj:((a.injuries||[])[0]||{}).status||''}))}};
