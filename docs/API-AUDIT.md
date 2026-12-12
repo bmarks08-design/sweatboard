@@ -24,7 +24,7 @@ The live server re-downloaded contest 163253604 (5,112 lineups) that this key ha
 
 ### Live check, Dec 11 2026, 9:20 PM ET (free calls only; quota stayed at 4,775,925)
 - Live lineups during games: 52 of 350 NBA (SAS @ BOS) contests and 50 of 219 NHL contests had `lineups_status: live`, including the $350K NBA Cup Special (20,588 entries) and the NHL $40K Overload (2,352).
-- Snapshots *are* refreshed during games: four live contests all had `live.read_at` within 30 seconds of 02:14 UTC, about 75–135 minutes after their kickoffs. It did not change across 10 minutes of checks. The refresh interval is being measured (every 3 minutes for 45 minutes).
+- Snapshots *are* refreshed during games: four live contests all had `live.read_at` within 30 seconds of 02:14 UTC, about 75–135 minutes after their kickoffs. Measured over 45 minutes on the NHL $40K Overload: new snapshots every **15 minutes** (:14, :29, :44, :59), then every **3 minutes** from 9:59 PM ET as games neared their end. Free to read; quota unchanged. The server's 4-minute re-check interval fits this.
 - `dfs/player_stats` is not live: the NBA slate listed 68 players with no `fantasy_pts` mid-game; the NHL slate listed none. Live scoring must keep coming from the box score feed.
 
 ### Rate limit (measured)
