@@ -1,5 +1,12 @@
 # Changelog
 
+## Dec 12, 2026 (later): smarter ticker, bonus moments
+
+- Highlights (top scorer, Slate Breaker, top value, biggest dud, hidden gem) appear in the ticker once every 5 minutes, or once when a new one happens. The rest of the ticker is plays.
+- Big moments cut into the ticker right away, with the label flashing: goals, hat tricks, touchdowns, home runs, and anything that earns a DraftKings bonus: double-doubles and triple-doubles (NBA and college), 100 rushing or receiving yards and 300 passing yards (NFL and college), 5 shots on goal, 3 blocked shots and 3 points (NHL). Each shows the points it was worth and the new total, in the site you picked.
+- The ticker no longer restarts when a regular play comes in; new plays join on its next pass.
+- Hold the ticker with your finger to stop it; let go and it continues.
+
 ## Dec 12, 2026: goal and touchdown celebrations, team search
 
 - **GOAL!** banner for NHL goals with the scorer, PP or shorthanded goal, the points it was worth and his new total. **HAT TRICK!** gets its own bigger banner (DraftKings adds its +3 bonus).

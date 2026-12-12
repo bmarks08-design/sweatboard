@@ -81,16 +81,16 @@ body[data-site=dk] .slate button.on{background:var(--brand);color:var(--brandInk
 .fe em.up,.dlt.up{color:var(--good)}.fe em.dn,.dlt.dn{color:var(--red)}
 .fe.hint{color:var(--muted);border-style:dashed}
 .tick{display:none;align-items:center;height:34px;margin:0 14px 8px;border-radius:10px;overflow:hidden;background:#0d1110;color:#f4f6f5;border:1px solid var(--line);font-size:13.5px}
-.tick.show{display:flex}
+.tick.show{display:flex}.tick{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .tkl{flex:none;height:100%;display:flex;align-items:center;padding:0 10px;font-weight:900;letter-spacing:.06em;font-size:12px;background:var(--brand);color:var(--brandInk)}
-.tkl.hot{color:#fff;animation:tkf .6s ease-in-out 16}.tkl.goal{background:#e11d48}.tkl.td{background:#16a34a}.tkl.hat{background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b)}
+.tkl.hot{color:#fff;animation:tkf .6s ease-in-out 16}.tkl.goal{background:#e11d48}.tkl.hr{background:#2563eb}.tkl.bonus{background:#d97706}.tkl.td{background:#16a34a}.tkl.hat{background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b)}
 @keyframes tkf{50%{filter:brightness(1.45);transform:scale(1.06)}}
 .tkw{flex:1;overflow:hidden;height:100%;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .tkt{flex:none;display:inline-flex;align-items:center;white-space:nowrap;will-change:transform;animation:tkr 40s linear infinite}
 .tick:active .tkt,.tick.paused .tkt{animation-play-state:paused}
 @keyframes tkr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .tki{padding:0 4px}.tki b{font-weight:800}.tki em{font-style:normal;font-weight:800}.tki em.up{color:#4ade80}.tki em.dn{color:#f87171}
-.tki b.tk-hl{color:#fbbf24}.tki b.tk-hl.dud{color:#f87171}.tki b.tk-hl.gem{color:#4ade80}.tki b.tk-hl.top,.tki b.tk-hl.val{color:#7dd3fc}.tki b.tk-goal{color:#fb7185}.tki b.tk-td{color:#4ade80}.tki b.tk-hat{color:#e879f9}
+.tki b.tk-hl{color:#fbbf24}.tki b.tk-hl.dud{color:#f87171}.tki b.tk-hl.gem{color:#4ade80}.tki b.tk-hl.top,.tki b.tk-hl.val{color:#7dd3fc}.tki b.tk-goal{color:#fb7185}.tki b.tk-hr{color:#93c5fd}.tki b.tk-bonus{color:#fbbf24}.tki b.tk-td{color:#4ade80}.tki b.tk-hat{color:#e879f9}
 .tks{font-style:normal;opacity:.45;padding:0 10px}
 @media(prefers-reduced-motion:reduce){.tkt{animation:none}.tkw{overflow-x:auto}}
 .cel:empty{display:none}
@@ -993,7 +993,7 @@ function feedText(a,b){const out=[];for(const [k,l] of FEED_LBL){const d=b[k]-(a
 function trackChanges(){const now=Date.now();let added=0;const cel=[];
  for(const p of S.players.values()){if(!p.gameId||!S.gm.has(p.gameId))continue;const g=S.gm.get(p.gameId);if(g.state==='pre')continue;
   const dk=pts(p,'dk'),fd=pts(p,'fd'),snap=feedSnap(p.st),ev=evSnap(p.st),prev=LAST.get(p.key);LAST.set(p.key,{dk,fd,snap,ev});if(!prev)continue;
-  if(ev&&prev.ev&&!S.hide.has(g.id)&&Object.keys(ev).some(k=>ev[k]>prev.ev[k]))cel.push({p,d:ev,prev:prev.ev});
+  if(ev&&prev.ev&&!S.hide.has(g.id)&&Object.keys(ev).some(k=>ev[k]>prev.ev[k]))cel.push({p,d:ev,prev:prev.ev,dk0:prev.dk,fd0:prev.fd});
   const ddk=r2(dk-prev.dk),dfd=r2(fd-prev.fd);if(!ddk&&!dfd)continue;
   DELTA.set(p.key,{dk:ddk,fd:dfd,at:now});const txt=feedText(prev.snap,snap);
   FEED.unshift({k:p.key,name:p.name,dk:ddk,fd:dfd,tdk:dk,tfd:fd,txt,at:now,clk:gStat(g),sc:!S.hide.has(g.id)&&SCK.some(k=>(snap[k]||0)>(prev.snap[k]||0))});added++}
@@ -1029,31 +1029,61 @@ function slateBreak(p,site=S.site){const g=S.gm.get(p.gameId);if(!g||g.state==='
  return pace>=b.fp&&valOk(pace)?{hit:false,pace,cur,bar:b.fp}:null}
 function sbTag(p){const s=slateBreak(p);if(!s)return '';return s.hit?'<span class="sb hit">Slate Breaker HIT</span>':`<span class="sb">Slate Breaker pace · on pace for ${Math.round(s.pace)}</span>`}
 /* ---------- big moments: NHL goals and hat tricks, football touchdowns (QB and receiver together) ---------- */
-function evSnap(s){return NHL?{g:+s.hG||0,ppg:+s.ppg||0,shg:+s.shg||0}:NFL?{r:+s.rTD||0,re:+s.reTD||0,pa:+s.pTD||0,ret:+s.retTD||0}:null}
+/* What counts as a big moment, per sport: scoring plays plus anything that earns a DraftKings bonus */
+function evSnap(s){
+ if(NHL)return {g:+s.hG||0,ppg:+s.ppg||0,shg:+s.shg||0,sog:+s.sog||0,blk:+s.hBlk||0,pt:(+s.hG||0)+(+s.hA||0)};
+ if(NFL)return {r:+s.rTD||0,re:+s.reTD||0,pa:+s.pTD||0,ret:+s.retTD||0,ry:+s.rYd||0,rey:+s.reYd||0,py:+s.pYd||0};
+ if(NBA){const c=[+s.bp||0,+s.reb||0,+s.ast||0,+s.stl||0,+s.blk||0].filter(v=>v>=10).length;return {dd:c>=2?1:0,td:c>=3?1:0}}
+ if(MLB)return {hr:+s.hr||0};return null}
 const PEND=[];let celT=null;
 const TDV={r:6,re:6,ret:6,pa:4};
-function celPush(kind,head,parts,k){for(const site of ['dk','fd'])pushAlS(site,kind,parts(site),k,head);clearTimeout(celT);celT=setTimeout(renderCel,10000)}
-function celebrate(evs){const now=Date.now(),P=(p,site)=>fmt(pts(p,site)),nm=p=>shortNm(p.name);
- if(NHL)for(const {p,d,prev} of evs){const n=d.g-prev.g;if(n<=0)continue;const hat=prev.g<3&&d.g>=3,pp=d.ppg>prev.ppg,sh=d.shg>prev.shg;
-  celPush(hat?'hat':'goal',hat?'🎩 HAT TRICK! 🎩':'🚨 GOAL! 🚨',site=>`${p.name}${hat?' · goal #'+d.g:''}${pp?' · PP goal':sh?' · shorthanded goal':''} · +${fmt(n*(site==='dk'?8.5:12)+(hat&&site==='dk'?3:0))} → ${P(p,site)}${hat&&site==='dk'?' (incl. +3 hat-trick bonus)':''}`,p.key)}
+function celPush(kind,head,parts,k){for(const site of ['dk','fd'])pushAlS(site,kind,parts(site),k,head);clearTimeout(celT);celT=setTimeout(renderCel,10500);TK.urgent=true}
+function celebrate(evs){const now=Date.now(),P=(p,site)=>fmt(pts(p,site)),nm=p=>shortNm(p.name),gain=(e,site)=>fmt(Math.max(0,pts(e.p,site)-(site==='dk'?e.dk0:e.fd0)));
+ const up=(e,k,at)=>e.prev[k]<at&&e.d[k]>=at;
+ for(const e of evs){const {p,d,prev}=e;
+  if(NHL){const n=d.g-prev.g;
+   if(n>0){const hat=prev.g<3&&d.g>=3,pp=d.ppg>prev.ppg,sh=d.shg>prev.shg;
+    celPush(hat?'hat':'goal',hat?'HAT TRICK!':'GOAL!',site=>`${p.name}${hat?' · goal #'+d.g:''}${pp?' · PP goal':sh?' · shorthanded goal':''} · +${gain(e,site)} → ${P(p,site)}`,p.key);continue}
+   const b=up(e,'sog',5)?'5 shots on goal':up(e,'blk',3)?'3 blocked shots':up(e,'pt',3)?(d.pt+' points'):'';
+   if(b)celPush('bonus','BONUS!',site=>`${p.name} · ${b} · +${gain(e,site)} → ${P(p,site)}`,p.key)}
+  if(NBA){const t=d.td>prev.td,dd=d.dd>prev.dd;if(t||dd){const s=p.st;const line=[[s.bp,'pts'],[s.reb,'reb'],[s.ast,'ast'],[s.stl,'stl'],[s.blk,'blk']].filter(x=>x[0]>=10).map(x=>x[0]+' '+x[1]).join(' · ');
+   celPush('bonus',t?'TRIPLE-DOUBLE!':'DOUBLE-DOUBLE!',site=>`${p.name} · ${line} · +${gain(e,site)} → ${P(p,site)}`,p.key)}}
+  if(MLB&&d.hr>prev.hr)celPush('hr','HOME RUN!',site=>`${p.name} · HR #${d.hr} today${p.st.rbi?' · '+p.st.rbi+' RBI':''} · +${gain(e,site)} → ${P(p,site)}`,p.key);
+  if(NFL){const b=up(e,'ry',100)?d.ry+' rushing yards':up(e,'rey',100)?d.rey+' receiving yards':up(e,'py',300)?d.py+' passing yards':'';
+   if(b)celPush('bonus',CFB?'BIG DAY!':'BONUS!',site=>`${p.name} · ${b} · +${gain(e,site)} → ${P(p,site)}`,p.key)}}
  if(!NFL)return;
  for(const {p,d,prev} of evs)for(const k of ['r','re','pa','ret']){const n=d[k]-prev[k];for(let i=0;i<n;i++)PEND.push({k,p,at:now})}
  const used=new Set();
  for(const a of PEND)if(a.k==='pa'&&!used.has(a)){const b=PEND.find(x=>x.k==='re'&&!used.has(x)&&x.p.teamId===a.p.teamId);if(b){used.add(a);used.add(b);
-  celPush('td','🏈 TOUCHDOWN! 🏈',site=>`${nm(a.p)} → ${nm(b.p)} · QB +${TDV.pa} → ${P(a.p,site)} · ${b.p.pos||'WR'} +${TDV.re} → ${P(b.p,site)}`,b.p.key)}}
+  celPush('td','TOUCHDOWN!',site=>`${nm(a.p)} → ${nm(b.p)} · QB +${TDV.pa} → ${P(a.p,site)} · ${b.p.pos||'WR'} +${TDV.re} → ${P(b.p,site)}`,b.p.key)}}
  for(const a of PEND){if(used.has(a))continue;const wait=(a.k==='pa'||a.k==='re')&&now-a.at<20000;if(wait)continue;used.add(a);
-  celPush('td','🏈 TOUCHDOWN! 🏈',site=>`${a.p.name} · ${a.k==='r'?'rushing TD':a.k==='re'?'TD catch':a.k==='pa'?'TD pass':'return TD'} · +${TDV[a.k]} → ${P(a.p,site)}`,a.p.key)}
+  celPush('td','TOUCHDOWN!',site=>`${a.p.name} · ${a.k==='r'?'rushing TD':a.k==='re'?'TD catch':a.k==='pa'?'TD pass':'return TD'} · +${TDV[a.k]} → ${P(a.p,site)}`,a.p.key)}
  for(let i=PEND.length-1;i>=0;i--)if(used.has(PEND[i]))PEND.splice(i,1)}
-function renderCel(){const el=$('#tick');if(!el)return;const site=S.site,now=Date.now(),nm=n=>shortNm(n);
- const big=AL.filter(x=>x.big&&x.site===site).map(x=>({at:x.at,kind:x.kind,h:`<b class="tk-${x.kind}">${x.kind==='hat'?'🎩 HAT TRICK':x.kind==='goal'?'🚨 GOAL':'🏈 TD'}</b> ${esc(x.txt)}`}));
+/* ---------- the running ticker ----------
+   Each pass of the ticker is built when the previous one finishes, so it never jumps mid-scroll.
+   Highlights (top scorer, Slate Breaker, value, dud, hidden gem) ride along once every 5 minutes, or once when a new one happens.
+   Big moments (goals, touchdowns, home runs, hat tricks, bonuses) cut in right away. Hold the ticker to stop it; let go and it continues. */
+const TK={lastHL:0,seen:new Set(),urgent:false,site:null,empty:true};
+const ICON={goal:'🚨',hat:'🎩',td:'🏈',hr:'⚾',bonus:'⭐'};
+function tkItems(){const site=S.site,now=Date.now(),nm=n=>shortNm(n);
+ const big=AL.filter(x=>x.big&&x.site===site).map(x=>({at:x.at,h:`<b class="tk-${x.kind}">${ICON[x.kind]||''} ${esc(x.big)}</b> ${esc(x.txt)}`}));
  const pl=FEED.filter(f=>f[site]).map(f=>({at:f.at,h:`<b>${esc(nm(f.name))}</b> ${esc(f.txt)} <em class="${f[site]>0?'up':'dn'}">${sgn(f[site])}</em> → ${fmt(site==='dk'?f.tdk:f.tfd)}`}));
- const hl=AL.filter(x=>!x.big&&x.site===site&&now-x.at<30*60000).slice(0,3).map(x=>({at:x.at,h:`<b class="tk-hl ${x.kind}">${esc(x.txt.split(' · ')[0])}</b> ${esc(x.txt.split(' · ').slice(1).join(' · '))}`}));
- const L=[...hl,...[...big,...pl].sort((a,b)=>b.at-a.at).slice(0,10)];const live=S.games.some(g=>g.state==='in');el.classList.toggle('show',L.length>0||live);
- const hot=AL.find(x=>x.big&&x.site===site&&now-x.at<10000);const lab=$('#tkl');
- const lt=hot?(hot.kind==='hat'?'HAT TRICK!':hot.kind==='goal'?'GOAL!':'TOUCHDOWN!'):'LIVE';if(lab&&lab.textContent!==lt){lab.textContent=lt;lab.className='tkl'+(hot?' hot '+hot.kind:'')}
- const k=L.map(x=>x.at+x.h).join('|');if(el.dataset.k===k)return;el.dataset.k=k;
- if(!L.length){const t=$('#tkt');t.innerHTML='<span class="tki" style="opacity:.6">Plays show here as they happen</span>';t.style.animationName='none';return}const one=L.map(x=>`<span class="tki">${x.h}</span>`).join('<i class="tks">•</i>')+'<i class="tks">•</i>';
- const t=$('#tkt');t.style.animationName='none';t.innerHTML=one+one;const w=t.scrollWidth/2;t.style.animationDuration=Math.max(14,w/50)+'s';void t.offsetWidth;t.style.animationName=''}
+ const hls=AL.filter(x=>!x.big&&x.site===site&&now-x.at<60*60000);const cur=[],kinds=new Set();for(const x of hls)if(!kinds.has(x.kind)){kinds.add(x.kind);cur.push(x)}
+ const fresh=hls.filter(x=>!TK.seen.has(x.at+x.txt));const every=now-TK.lastHL>=5*60000;const hl=(every?cur:fresh).slice(0,5);
+ if(hl.length){if(every)TK.lastHL=now;hl.forEach(x=>TK.seen.add(x.at+x.txt));cur.forEach(x=>TK.seen.add(x.at+x.txt))}
+ return [...hl.map(x=>({h:`<b class="tk-hl ${x.kind}">${esc(x.txt.split(' · ')[0])}</b> ${esc(x.txt.split(' · ').slice(1).join(' · '))}`})),...[...big,...pl].sort((a,b)=>b.at-a.at).slice(0,10)]}
+function tkBuild(){const t=$('#tkt');if(!t)return;TK.urgent=false;TK.site=S.site;const L=tkItems();TK.empty=!L.length;
+ if(!L.length){t.innerHTML='<span class="tki" style="opacity:.6">Plays show here as they happen</span>';t.style.animationName='none';return}
+ const one=L.map(x=>`<span class="tki">${x.h}</span>`).join('<i class="tks">•</i>')+'<i class="tks">•</i>';
+ t.style.animationName='none';t.innerHTML=one+one;const w=t.scrollWidth/2;t.style.animationDuration=Math.max(14,w/50)+'s';void t.offsetWidth;t.style.animationName=''}
+function renderCel(){const el=$('#tick');if(!el)return;const site=S.site,now=Date.now();
+ const live=S.games.some(g=>g.state==='in');el.classList.toggle('show',live||FEED.length>0||AL.length>0);
+ const hot=AL.find(x=>x.big&&x.site===site&&now-x.at<10000);const lab=$('#tkl');const lt=hot?hot.big:'LIVE';
+ if(lab&&lab.textContent!==lt){lab.textContent=lt;lab.className='tkl'+(hot?' hot '+hot.kind:'')}
+ if(!el.dataset.init){el.dataset.init=1;$('#tkt').addEventListener('animationiteration',tkBuild);
+  const hold=on=>el.classList.toggle('paused',on);el.addEventListener('pointerdown',()=>hold(true));['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>hold(false)));
+  el.addEventListener('touchstart',()=>hold(true),{passive:true});el.addEventListener('touchend',()=>hold(false));el.addEventListener('touchcancel',()=>hold(false));el.addEventListener('contextmenu',e=>e.preventDefault())}
+ if(TK.urgent||TK.site!==S.site||(TK.empty&&(FEED.some(f=>f[site])||AL.some(x=>x.site===site))))tkBuild()}
 if(typeof setInterval==='function')setInterval(()=>{if(document.visibilityState==='visible')renderCel()},2000);
 /* ---------- highlight alerts: flash in the pinned bar ---------- */
 const AL=[],ALSS={};let alNew=0;
