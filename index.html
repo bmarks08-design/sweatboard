@@ -266,7 +266,7 @@ const fmt=x=>{const r=Math.round((+x||0)*100)/100;return String(Object.is(r,-0)?
 const S={follow:new Set(LS.get(SK('follow'),[])),site:LS.get('site','dk'),mode:LS.get('mode','dfs'),filter:'all',game:null,day:null,q:'',src:'',
  stars:new Set(LS.get(SK('stars'),[])),props:{},open:new Set(),openE:new Set(),contest:null,lu:null,myE:[],exp:new Map(),expN:new Map(),fromC:false,mySite:'dk',upTab:'c',paid:LS.get('paid',.2),simAt:0,simDirty:true,rootMap:new Map(),slate:LS.get(SK('slate'),'main'),user:LS.get('user',''),fdUser:LS.get('fdUser',''),users:LS.get('users',[]),lib:[],cur:LS.get(SK('cur'),''),backend:LS.get('backend',''),
  proxy:LS.get('proxy',''),api:LS.get('api',''),games:[],gm:new Map(),players:new Map(),inj:new Map(),updated:null,msg:'',prev:new Map(),showAllE:false};
-window.SB={get S(){return S},setMine:()=>setMine(),render:()=>render(),loadData:(r,v)=>loadData(r,v),parseAny:(t,n)=>parseAny(t,n),runSim:()=>runSim(),liveContest:()=>liveContest()};/* test hook */
+window.SB={get S(){return S},ruledOut:p=>ruledOut(p),projRem:p=>projRem(p),chance:(p,pr)=>chance(p,pr),pts:(p,s)=>pts(p,s),gStat:g=>gStat(g),setMine:()=>setMine(),render:()=>render(),loadData:(r,v)=>loadData(r,v),parseAny:(t,n)=>parseAny(t,n),runSim:()=>runSim(),liveContest:()=>liveContest()};/* test hook */
 
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.9z" fill="currentColor"/></svg>';
 const STAR_O='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -306,7 +306,9 @@ function statLine(p){const s=p.st,a=[];if(!S.gm.get(p.gameId)&&p.fileFp!=null)re
  return a.join(' · ')||'No stats yet'}
 function active(p){const g=S.gm.get(p.gameId);if(MLB){const s=p.st;return !!(s.bo||s.outs||s.pc||s.pitching||s.ab||s.bb||s.pH||s.pBB)}if(NHL){const s=p.st;return !!(s.toi||s.hG||s.hA||s.sog||s.hBlk||s.pim||s.sa)}if(NBA){const s=p.st;return !!(s.mn||s.bp||s.reb||s.ast||s.stl||s.blk||s.to||s.pf||s.bFga||s.fta)}if(p.pos==='DST')return !!g&&g.state!=='pre';const s=p.st;return !!(s.att||s.car||s.rec||s.tgt||s.fga||s.xpa||s.retTD||s.fl||s.twoPt)}
 
-const fouledOut=p=>(NBA&&p.st.pf>=FOUL_OUT)||(!NFL&&p.st.ej)||(MLB&&p.st.out);
+/* Done for the game: fouled out, ejected, pulled, or ruled out with an injury after the game started (e.g. "Out"). Nothing left to score. */
+const ruledOut=p=>{const g=S.gm.get(p.gameId);if(!g||g.state!=='in')return false;const i=String(p.inj||S.inj.get(p.key)||'').toLowerCase();return /^o$|\bout\b|ruled out|injured/.test(i)&&!/questionable|day-to-day|probable/.test(i)};
+const fouledOut=p=>(NBA&&p.st.pf>=FOUL_OUT)||(!NFL&&p.st.ej)||(MLB&&p.st.out)||ruledOut(p);
 const ordS=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 function foulTag(p,g){if(MLB){const s=p.st,live=!!g&&g.state==='in';let h='';
   if(s.ej)h+='<span class="tag ej">Ejected</span>';
