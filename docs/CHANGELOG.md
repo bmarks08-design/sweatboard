@@ -1,5 +1,17 @@
 # Changelog
 
+## Dec 12, 2026: Slate Breakers, highlights, projected finish, game picker, box scores
+
+- **Slate Breaker tag** on player cards. It appears once at least a quarter of his game is played and his pace (DraftKings points so far ÷ share of the game played) clears the ceiling for his sport and position: NBA 65 (45 for players under $5k), NFL 35 (TE and players under $5k: 25), CFB QB 45 / RB-WR-TE 35, MLB pitcher 40 / hitter 25, NHL skater 30 / goalie 35, college basketball 50. When salaries are known, the value multiplier must clear too. It changes to **Slate Breaker HIT** when he actually reaches the ceiling.
+- **Highlights flash in the pinned bar**: Slate Breaker pace and HIT, top scorer and lead changes, top value and lead changes (when salaries are known), biggest dud, and hidden gems (under-owned players producing, when a contest is loaded).
+- **Root for / against** now shows "▲ N spots" or "▼ N spots": how many places your best lineup moves if that player scores the points he has left. The old swing number is gone.
+- **Projected finish**: projected final score and rank for each of your lineups, from the pace of every player in the field.
+- **Games picker for every sport**: untick a game to take its players off the screen. Contest scoring still counts every game.
+- **Live box score** for any game, from the Games picker or the Box score button when one game is selected. It updates while open.
+- **Top stacks** for NFL and college football: QB plus his two best pass catchers.
+- **Text size** setting (Smallest, Compact, Normal). Compact is the new default; player names are smaller.
+- "Next tip-off", "Next puck drop" and "Next first pitch" instead of "Next kickoff" outside football.
+
 ## Dec 11, 2026 (live test night)
 - Live play feed under the scores ("J. Tatum · 2-pointer (6 pts) · +2 → 18.5"), newest first, pinned with the scores while you scroll. Stat corrections show as "removed" in red.
 - Green/red point change badges on players for a minute after their points change.
