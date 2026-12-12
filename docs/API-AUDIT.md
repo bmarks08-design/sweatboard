@@ -22,6 +22,11 @@ Everything here was tested with real calls on Dec 11, 2026 unless it is marked *
 ### Download charges show up late in the quota headers (Dec 11)
 The live server re-downloaded contest 163253604 (5,112 lineups) that this key had already downloaded earlier. The download's own `X-Quota-Used` header barely moved (+2), but the next call showed +5,112. So a re-download is charged in full, and the charge appears in the headers of a later call, not the download itself.
 
+### Live check, Dec 11 2026, 9:20 PM ET (free calls only; quota stayed at 4,775,925)
+- Live lineups during games: 52 of 350 NBA (SAS @ BOS) contests and 50 of 219 NHL contests had `lineups_status: live`, including the $350K NBA Cup Special (20,588 entries) and the NHL $40K Overload (2,352).
+- Snapshots *are* refreshed during games: four live contests all had `live.read_at` within 30 seconds of 02:14 UTC, about 75–135 minutes after their kickoffs. It did not change across 10 minutes of checks. The refresh interval is being measured (every 3 minutes for 45 minutes).
+- `dfs/player_stats` is not live: the NBA slate listed 68 players with no `fantasy_pts` mid-game; the NHL slate listed none. Live scoring must keep coming from the box score feed.
+
 ### Rate limit (measured)
 Short bursts of about 30 requests a second pass. 10 a second sustained for 150 requests: no errors. 16 a second sustained: `429 Rate limit exceeded. Retry after 1 seconds` with `Retry-After: 1`. No rate-limit headers otherwise. The server paces calls 110 ms apart and retries a 429 once or twice.
 
