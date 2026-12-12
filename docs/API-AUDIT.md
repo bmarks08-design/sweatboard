@@ -66,3 +66,6 @@ The public `site.api.espn.com` scoreboard and summary feeds, used by the app tod
 | Standings | Calculated live by Sweatboard (labeled "calculated") | STAT-API snapshot ranks (labeled with snapshot time) |
 | Payout structure | STAT-API `/payouts` | User's "places paid" setting |
 | Final results | STAT-API complete file / standings after final | DraftKings final CSV |
+
+## Player props check (Dec 12, 2026)
+`/dfs/slates/{id}/props` and `/lines` answer 200 with an empty list for every DraftKings NBA and NHL slate today (showdown and classic), at 0 records. League paths (`nba/props`, `nba/odds`, `nba/lines`, `nba/player_props`, `nfl/props`, `nhl/odds`) and top-level `props`/`odds` are 404 "not in the public allowlist". This key has no prop lines.

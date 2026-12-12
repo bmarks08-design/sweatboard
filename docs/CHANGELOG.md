@@ -1,5 +1,12 @@
 # Changelog
 
+## Dec 12, 2026: goal and touchdown celebrations, team search
+
+- **GOAL!** banner for NHL goals with the scorer, PP or shorthanded goal, the points it was worth and his new total. **HAT TRICK!** gets its own bigger banner (DraftKings adds its +3 bonus).
+- **TOUCHDOWN!** banner for NFL and college football. Rushing TD: +6 and his total. Passing TD: QB and receiver together, QB +4 and receiver +6, each with his total. Catches and passes that ESPN reports a refresh apart are paired up.
+- All highlights and banners use the site you pick: DraftKings points on DraftKings, FanDuel points on FanDuel.
+- Search finds teams too: abbreviation (MIL), nickname (Bucks), city or school (Milwaukee), or full name.
+
 ## Dec 12, 2026: Slate Breakers, highlights, projected finish, game picker, box scores
 
 - **Slate Breaker tag** on player cards. It appears once at least a quarter of his game is played and his pace (DraftKings points so far ÷ share of the game played) clears the ceiling for his sport and position: NBA 65 (45 for players under $5k), NFL 35 (TE and players under $5k: 25), CFB QB 45 / RB-WR-TE 35, MLB pitcher 40 / hitter 25, NHL skater 30 / goalie 35, college basketball 50. When salaries are known, the value multiplier must clear too. It changes to **Slate Breaker HIT** when he actually reaches the ceiling.
