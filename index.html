@@ -580,7 +580,7 @@ async function liveCycle(){clearTimeout(timer);const pv=PROV();
   await fetchDetails(need,inl);
   S.updated=new Date();S.msg='';reMatchContest();trackChanges();trackAlerts();render();
   if(COL)colRosters(inl);else Promise.all(S.games.flatMap(g=>[loadRoster(g.home,g.id),loadRoster(g.away,g.id)])).then(()=>{reMatchContest();render()});
-  {const nLive=S.games.filter(g=>g.state==='in'&&(!tracked()||tracked().has(g.id))).length;timer=setTimeout(liveCycle,nLive?(nLive<=4?15000:30000):300000)}}
+  {const nLive=S.games.filter(g=>g.state==='in'&&(!tracked()||tracked().has(g.id))).length;const soon=S.games.some(g=>g.state==='pre'&&new Date(g.date)-Date.now()<15*60000&&(!tracked()||tracked().has(g.id)));timer=setTimeout(liveCycle,nLive?(nLive<=4?15000:30000):soon?30000:300000)}}
  catch(e){if(S.src==='live'){S.msg='Connection hiccup. Retrying…';render();timer=setTimeout(liveCycle,30000)}
   else startDemo('Couldn\'t reach '+(S.api?'your stats API':'the live stats feed')+' from this page, so you\'re watching a simulated demo slate.')}}
 async function pool(items,n,f){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const x=items[i++];try{await f(x)}catch(e){}}}))}

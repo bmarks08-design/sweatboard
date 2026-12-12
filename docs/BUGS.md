@@ -19,3 +19,5 @@
 | 15 | Open | CBB: for 30–60 s after importing, players on teams whose rosters aren't loaded yet count as 0. | Plan: load all rosters right after import. |
 | 16 | Open | Filter chips overlap on iPhone-width screens when the Games chip is shown (college). | Plan: let the chip row scroll or wrap. |
 | 17 | Open | NHL (and maybe CBB) "likely winning score" is too high: per-player swing in the simulation is too wide. | Plan: calibrate with tonight's final results. |
+| 18 | Fixed (not yet pushed) | When no followed game was live the app checked every 5 minutes, so a game's first goal or basket could show up to 5 minutes late (NHL 206 s at LA @ SJ puck drop; one college game 124 s). | Now checks every 30 s from 15 minutes before a followed game starts. |
+| 19 | Open | Test container restarts kill the overnight monitor; six gaps on Dec 11. Not an app bug. | Run long tests in shorter, re-armed blocks. |

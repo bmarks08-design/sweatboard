@@ -82,3 +82,24 @@ Username → Find my contests (7.7 s) → Track → 5,112-entry field loaded, "D
 - STAT-API refresh during tonight's NBA/NHL games and Sunday's NFL windows.
 - Real phones: DraftKings export on Android (app installed) and iPhone; share target on an installed Android app.
 - Calibration of win/cash chances against final results.
+
+## Live night test, Dec 11, 2026 (4:13 PM – 11:20 PM ET)
+A simulated iPhone 13 (headless Chromium, New York time) kept the app open on three sports at once, each following one randomly chosen entrant from a real DraftKings contest file: NBA (SAS @ BOS showdown, 20,529 entries), NHL (2,345 entries) and college basketball (310 entries). ESPN requests were relayed through Node because ESPN blocks headless Chromium from this data center.
+
+Coverage: the test container restarted six times, so the monitor only saw parts of the night (about 4:13–4:18, 7:21–7:33, 8:19–8:40, 8:52–8:59, 9:20–10:14, 10:28–10:33 and 11:16–11:20 PM ET). The LA @ SJ finish and the last college games were not captured. 165 state samples, 573 score changes timed.
+
+| Measure | NBA | NHL | College basketball |
+|---|---|---|---|
+| Score changes timed | 45 | 35 | 493 |
+| Delay after ESPN, median | 10 s | 0 s | 10 s |
+| 90th percentile | 11 s | 10 s | 21 s |
+| Worst | 21 s | 206 s (see bug 18) | 124 s (see bug 18) |
+| Memory (JS heap) | 10–17 MB | 10 MB | 10 MB |
+| Page size (DOM nodes) | 75–506 | 108–2,248 | 77–534 |
+
+- App errors: none. All 273 non-font error lines were the monitor losing its browser when the container restarted; 27 were the blocked web fonts.
+- Slow frames: 112 recorded, none over 200 ms (worst about 81 ms).
+- Memory stayed flat over the night; no growth.
+- NHL's 2,248 DOM nodes is the All view listing every skater on four games; normal.
+- Finished games turned Final and stopped refreshing as expected. Contests re-imported cleanly after each restart (20 imports, same entrant followed each time).
+- New features (Slate Breaker, highlights, projected finish, game picker, box score) ran from 10:28 PM on with no errors. Highlights seen: Slate Breaker HIT (T. Foerster, 3 goals, 43.5), Top scorer, Biggest dud (M. Robinson 12.25 at 31.8% owned), Hidden gems.
