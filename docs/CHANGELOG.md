@@ -1,5 +1,12 @@
 # Changelog
 
+## Dec 11, 2026 (live test night)
+- Live play feed under the scores ("J. Tatum · 2-pointer (6 pts) · +2 → 18.5"), newest first, pinned with the scores while you scroll. Stat corrections show as "removed" in red.
+- Green/red point change badges on players for a minute after their points change.
+- Refreshes every 15 seconds while 4 or fewer followed games are live (30 seconds with more).
+- DFS points shown exactly (6.75, not 6.8); Places paid picker moved to the top of Win outlook; scores pinned while scrolling.
+- NHL shots on goal fixed (ESPN now labels shootout goals "SOG").
+
 ## Dec 11, 2026: server live, import wording
 - Sweatboard server deployed on Cloudflare (free plan, access code required). "Find my contests" searches big slates in rounds and shows progress ("40 of 52 checked").
 - Import sheet: DraftKings' mobile site has no Export button, so step 1 now walks through the desktop site in the phone's browser.

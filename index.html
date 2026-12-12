@@ -67,8 +67,22 @@ body[data-site=dk] .slate button.on{background:var(--brand);color:var(--brandInk
 .days{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
 .strip{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 /* Scores stay in view while you scroll: pinned just under the header. */
-.strip{position:sticky;top:var(--hdrH,0px);z-index:15;background:var(--bg);border-bottom:1px solid transparent}
-.strip.stuck{border-bottom-color:var(--line);box-shadow:0 6px 12px -8px rgba(0,0,0,.5)}
+.pin{position:sticky;top:var(--hdrH,0px);z-index:15;background:var(--bg);border-bottom:1px solid transparent}
+.pin.stuck{border-bottom-color:var(--line);box-shadow:0 6px 12px -8px rgba(0,0,0,.5)}
+/* Live play feed: newest first, one swipeable row under the scores. */
+.feed{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;font-size:13px;white-space:nowrap}
+.feed:empty{display:none}
+.fe{flex:none;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.fe.mine{border-color:var(--accent)}
+.fe.new{animation:fein .6s ease-out}
+@keyframes fein{0%{transform:translateY(-6px);opacity:0}100%{transform:none;opacity:1}}
+.fe small{color:var(--muted);font-size:12px}
+.fe em,.dlt{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.fe em.up,.dlt.up{color:var(--good)}.fe em.dn,.dlt.dn{color:var(--red)}
+.fe.hint{color:var(--muted);border-style:dashed}
+.dlt{display:block;font-size:13px;margin-top:2px;animation:dlt 60s linear forwards}
+@keyframes dlt{0%,85%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fe.new,.dlt{animation:none}}
 .out .sel-top{margin:2px 0 10px}
 .days::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
 .gc{flex:none;scroll-snap-align:start;width:156px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
@@ -220,7 +234,7 @@ a.btn{display:inline-grid;place-items:center;text-decoration:none;color:var(--in
 <main class="wrap">
  <div class="days" id="days"></div>
  <div class="slate seg" id="slate" role="group" aria-label="Slate type"><button data-slate="main">Classic</button><button data-slate="sd">Showdown</button></div>
- <div class="strip" id="strip"></div>
+ <div class="pin" id="pin"><div class="strip" id="strip"></div><div class="feed" id="feed"></div></div>
  <div class="tools" id="tools">
   <div id="chips" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"></div>
   <button class="upl" id="uplBtn">Import</button>
@@ -546,9 +560,9 @@ async function liveCycle(){clearTimeout(timer);const pv=PROV();
   if(S.src!=='live'){S.src='live';S.props=LS.get(propsKey(),{});pickDay()}
   const T=tracked(),need=S.games.filter(g=>(g.state==='in'||!doneSum.has(g.id))&&(!T||T.has(g.id)));
   await fetchDetails(need,inl);
-  S.updated=new Date();S.msg='';reMatchContest();render();
+  S.updated=new Date();S.msg='';reMatchContest();trackChanges();render();
   if(COL)colRosters(inl);else Promise.all(S.games.flatMap(g=>[loadRoster(g.home,g.id),loadRoster(g.away,g.id)])).then(()=>{reMatchContest();render()});
-  timer=setTimeout(liveCycle,S.games.some(g=>g.state==='in')?30000:300000)}
+  {const nLive=S.games.filter(g=>g.state==='in'&&(!tracked()||tracked().has(g.id))).length;timer=setTimeout(liveCycle,nLive?(nLive<=4?15000:30000):300000)}}
  catch(e){if(S.src==='live'){S.msg='Connection hiccup. Retrying…';render();timer=setTimeout(liveCycle,30000)}
   else startDemo('Couldn\'t reach '+(S.api?'your stats API':'the live stats feed')+' from this page, so you\'re watching a simulated demo slate.')}}
 async function pool(items,n,f){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const x=items[i++];try{await f(x)}catch(e){}}}))}
@@ -913,6 +927,32 @@ function liveContest(){const pm={dk:new Map(),fd:new Map()};for(const p of S.pla
  if(!S.contest&&S.myE.length&&S.myE[0].cn)for(const e of S.myE)e.live=tot(e,e.cs||'dk');
  const c=S.contest;if(!c)return;for(const e of c.entries)e.live=tot(e,c.site||'dk');
  const s=[...c.entries].sort((a,b)=>b.live-a.live);s.forEach((e,i)=>e.lr=i&&e.live===s[i-1].live?s[i-1].lr:i+1)}
+/* ---------- live changes: green/red point badges and the play feed ----------
+   Each refresh compares every player's stats with the last refresh and describes what changed. */
+const LAST=new Map(),DELTA=new Map(),FEED=[];let feedNew=0;
+const FEED_LBL=NBA?[['tpm','3-pointer'],['two','2-pointer'],['ftm','free throw'],['reb','rebound'],['ast','assist'],['stl','steal'],['blk','block'],['to','turnover']]
+ :NHL?[['hG','goal'],['hA','assist'],['sog','shot on goal'],['hBlk','blocked shot'],['shp','shorthanded pt'],['sv','save'],['ga','goal allowed'],['gW','win']]
+ :MLB?[['hr','home run'],['h3','triple'],['h2','double'],['h1','single'],['rbi','RBI'],['r','run'],['bb','walk'],['hbp','hit by pitch'],['sb','stolen base'],['pK','strikeout'],['outs','out'],['pER','earned run'],['pH','hit allowed'],['pBB','walk allowed'],['pW','win']]
+ :[['pTD','TD pass'],['rTD','rushing TD'],['reTD','receiving TD'],['retTD','return TD'],['int','interception'],['fl','fumble lost'],['rec','catch'],['twoPt','2-pt conversion'],['fgm','field goal'],['xpm','extra point'],['sk','sack'],['dInt','INT'],['fr','fumble rec'],['dTD','defensive TD'],['pYd','pass yds'],['rYd','rush yds'],['reYd','rec yds']];
+const FEED_TOT=NBA?{tpm:['bp',' pts'],two:['bp',' pts'],ftm:['bp',' pts']}:MLB?{h1:['h',' H'],h2:['h',' H'],h3:['h',' H']}:{};
+function feedSnap(s){const o={};for(const [k] of FEED_LBL)o[k]=+s[k]||0;if(NBA){o.two=(+s.bFgm||0)-(+s.tpm||0);o.bp=+s.bp||0}if(MLB)o.h=+s.h||0;if(MLB)o.h1=Math.max(0,(+s.h||0)-(+s.h2||0)-(+s.h3||0)-(+s.hr||0));return o}
+function feedText(a,b){const out=[];for(const [k,l] of FEED_LBL){const d=b[k]-(a[k]||0);if(!d)continue;
+  const [tk,suf]=FEED_TOT[k]||[k,''],tot=' ('+(b[tk]??'')+suf+')';
+  if(/yds$/.test(l))out.push((d>0?'+':'')+d+' '+l+tot);else out.push((Math.abs(d)>1?Math.abs(d)+' ':'')+l+(Math.abs(d)>1&&!/s$/.test(l)?'s':'')+(d<0?' removed':'')+tot)}
+ return out.slice(0,3).join(' · ')}
+function trackChanges(){const now=Date.now();let added=0;
+ for(const p of S.players.values()){if(!p.gameId||!S.gm.has(p.gameId))continue;const g=S.gm.get(p.gameId);if(g.state==='pre')continue;
+  const dk=pts(p,'dk'),fd=pts(p,'fd'),snap=feedSnap(p.st),prev=LAST.get(p.key);LAST.set(p.key,{dk,fd,snap});if(!prev)continue;
+  const ddk=r2(dk-prev.dk),dfd=r2(fd-prev.fd);if(!ddk&&!dfd)continue;
+  DELTA.set(p.key,{dk:ddk,fd:dfd,at:now});const txt=feedText(prev.snap,snap);
+  FEED.unshift({k:p.key,name:p.name,dk:ddk,fd:dfd,tdk:dk,tfd:fd,txt,at:now,clk:gStat(g)});added++}
+ if(FEED.length>40)FEED.length=40;feedNew=added}
+const sgn=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
+function dltHtml(p,site){const d=DELTA.get(p.key);if(!d||Date.now()-d.at>60000)return '';const v=d[site];if(!v)return '';return `<i class="dlt ${v>0?'up':'dn'}">${sgn(v)}</i>`}
+function feedHtml(){const site=S.site;const live=S.games.some(g=>g.state==='in');
+ const items=FEED.filter(f=>f[site]);if(!items.length)return live&&S.src==='live'?'<span class="fe hint">Plays show here as they happen</span>':'';
+ return items.slice(0,25).map((f,i)=>{const v=f[site],mine=S.exp&&S.exp.has(f.k);const nm=f.name.split(' ').slice(-1)[0]===f.name?f.name:f.name.replace(/^(\S)\S*\s+/,'$1. ');
+  return `<span class="fe${mine?' mine':''}${i<feedNew?' new':''}"><b>${esc(nm)}</b>${f.txt?`<small>${esc(f.txt)}</small>`:''}<em class="${v>0?'up':'dn'}">${sgn(v)}</em><small>→ ${fmt(site==='dk'?f.tdk:f.tfd)}</small></span>`}).join('')}
 /* ---------- win outlook (Monte Carlo of the rest of the slate) ---------- */
 const POSB=CFB?{QB:22,RB:15,WR:13.5}:CBB?{G:27,F:27}:MLB?{P:15,C:6.5,'1B':8,'2B':7.5,'3B':7.5,SS:7.5,OF:8,DH:8}:NHL?{C:10,W:9.5,D:8,G:12}:NBA?{PG:30,SG:26,SF:27,PF:28,C:30,G:28,F:27}:{QB:19,RB:13,WR:12,TE:8.5,DST:7,K:8};
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
@@ -1034,6 +1074,7 @@ function renderDays(){const days=[...new Set(S.games.map(g=>dayKey(g.date)))].so
  el.innerHTML=days.map(d=>`<button class="chip${S.day===d?' on':''}" data-day="${d}">${esc(new Date(d+'T12:00').toLocaleDateString([],{weekday:'short',month:'numeric',day:'numeric'}))}</button>`).join('')+`<button class="chip${!S.day?' on':''}" data-day="">All week</button>`}
 function stripGames(){const T=tracked();return T?dayGames().filter(g=>T.has(g.id)):dayGames()}
 function renderStrip(){const gs=stripGames();
+ {const fe=$('#feed');if(fe){const h=feedHtml();if(fe.innerHTML!==h)fe.innerHTML=h}}
  $('#strip').innerHTML=gs.length?gs.map(g=>{const t=(x,o)=>`<div class="gt${g.state==='post'&&x.score<o.score?' lose':''}"><span>${x.rank?'<small class="rk">'+x.rank+'</small>':''}${esc(x.abbr)}</span><i class="pd${g.state==='in'&&g.poss===x.id?(g.rz?' rz':' has'):''}"></i><span class="sc">${g.state==='pre'?'':x.score}</span></div>`;
   return `<button class="gc${S.game===g.id?' on':''}" data-game="${g.id}" aria-label="${esc(g.away.abbr+' at '+g.home.abbr)}">${t(g.away,g.home)}${t(g.home,g.away)}<div class="gs"><b>${esc(gStat(g))}</b>${g.state==='in'&&g.down?' · '+esc(g.down):''}</div></button>`}).join(''):'<div class="empty" style="padding:8px">No games on the schedule right now.</div>'}
 function renderChips(){const c=S.contest||S.lu||(S.lib.length&&S.myE.length);
@@ -1120,7 +1161,7 @@ function row(p,site,c){const g=S.gm.get(p.gameId);const on=S.open.has(p.key);con
  return `<div class="pr${S.exp.get(p.key)?' mine':''}"><div class="ph" data-act="open" data-key="${esc(p.key)}" role="button" tabindex="0" aria-expanded="${on}">
   <button class="st${star?' on':''}" data-act="star" data-key="${esc(p.key)}" aria-label="${star?'Unstar':'Star'} ${esc(p.name)}">${star?STAR:STAR_O}</button>
   <div><div class="nm${inj?' inj':''}"><span class="t">${esc(p.name)}</span>${injTag}${foulTag(p,g)}${poss?BALL(g.rz):''}</div><div class="meta">${meta}</div>${S.mode==='dfs'?`<div class="line">${esc(statLine(p))}</div>`:''}${own}</div>
-  <div class="pts"><b class="${bump?'up':''}">${fmt(main)}</b><small>${!g&&p.fileFp!=null?'DK file':S.slate==='sd'?(site==='dk'?'CPT '+fmt(main*1.5):'MVP '+fmt(main*(NBA||MLB?2:1.5))):(site==='dk'?'FD ':'DK ')+fmt(other)}</small></div></div>${propsHtml}${det}</div>`}
+  <div class="pts"><b class="${bump?'up':''}">${fmt(main)}</b>${dltHtml(p,site)}<small>${!g&&p.fileFp!=null?'DK file':S.slate==='sd'?(site==='dk'?'CPT '+fmt(main*1.5):'MVP '+fmt(main*(NBA||MLB?2:1.5))):(site==='dk'?'FD ':'DK ')+fmt(other)}</small></div></div>${propsHtml}${det}</div>`}
 
 /* ---------- sheets ---------- */
 function openSheet(html){$('#sheet').innerHTML=html;$('#ov').classList.add('show');const f=$('#sheet').querySelector('input,select,button');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
@@ -1280,7 +1321,7 @@ liveCycle().then(async()=>{try{const lib=await libP;if(Array.isArray(lib)&&lib.l
  reMatchContest();setMine();S.simDirty=true;render()}catch(e){console.warn(e)}takeShared()});
 }
 </script>
-<script>(()=>{const hd=document.querySelector('header'),st=document.getElementById('strip'),set=()=>document.documentElement.style.setProperty('--hdrH',hd.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(hd);
+<script>(()=>{const hd=document.querySelector('header'),st=document.getElementById('pin'),set=()=>document.documentElement.style.setProperty('--hdrH',hd.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(hd);
  addEventListener('scroll',()=>{const r=st.getBoundingClientRect();st.classList.toggle('stuck',scrollY>0&&r.top<=hd.offsetHeight+1)},{passive:true})})()</script>
 </body>
 </html>
