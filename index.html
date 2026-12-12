@@ -80,6 +80,19 @@ body[data-site=dk] .slate button.on{background:var(--brand);color:var(--brandInk
 .fe em,.dlt{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 .fe em.up,.dlt.up{color:var(--good)}.fe em.dn,.dlt.dn{color:var(--red)}
 .fe.hint{color:var(--muted);border-style:dashed}
+.tick{display:none;align-items:center;height:34px;margin:0 14px 8px;border-radius:10px;overflow:hidden;background:#0d1110;color:#f4f6f5;border:1px solid var(--line);font-size:13.5px}
+.tick.show{display:flex}
+.tkl{flex:none;height:100%;display:flex;align-items:center;padding:0 10px;font-weight:900;letter-spacing:.06em;font-size:12px;background:var(--brand);color:var(--brandInk)}
+.tkl.hot{color:#fff;animation:tkf .6s ease-in-out 16}.tkl.goal{background:#e11d48}.tkl.td{background:#16a34a}.tkl.hat{background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b)}
+@keyframes tkf{50%{filter:brightness(1.45);transform:scale(1.06)}}
+.tkw{flex:1;overflow:hidden;height:100%;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.tkt{flex:none;display:inline-flex;align-items:center;white-space:nowrap;will-change:transform;animation:tkr 40s linear infinite}
+.tick:active .tkt,.tick.paused .tkt{animation-play-state:paused}
+@keyframes tkr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tki{padding:0 4px}.tki b{font-weight:800}.tki em{font-style:normal;font-weight:800}.tki em.up{color:#4ade80}.tki em.dn{color:#f87171}
+.tki b.tk-hl{color:#fbbf24}.tki b.tk-hl.dud{color:#f87171}.tki b.tk-hl.gem{color:#4ade80}.tki b.tk-hl.top,.tki b.tk-hl.val{color:#7dd3fc}.tki b.tk-goal{color:#fb7185}.tki b.tk-td{color:#4ade80}.tki b.tk-hat{color:#e879f9}
+.tks{font-style:normal;opacity:.45;padding:0 10px}
+@media(prefers-reduced-motion:reduce){.tkt{animation:none}.tkw{overflow-x:auto}}
 .cel:empty{display:none}
 .celb{margin:0 14px 8px;padding:9px 14px;border-radius:14px;text-align:center;color:#fff;background:linear-gradient(90deg,#be123c,#f59e0b);box-shadow:0 6px 18px rgba(0,0,0,.25);animation:celin .55s cubic-bezier(.2,1.6,.4,1),celp .9s ease-in-out .55s 7}
 .celb b{display:block;font-size:22px;font-weight:900;letter-spacing:.04em;line-height:1.15}
@@ -263,7 +276,7 @@ a.btn{display:inline-grid;place-items:center;text-decoration:none;color:var(--in
 <main class="wrap">
  <div class="days" id="days"></div>
  <div class="slate seg" id="slate" role="group" aria-label="Slate type"><button data-slate="main">Classic</button><button data-slate="sd">Showdown</button></div>
- <div class="pin" id="pin"><div class="strip" id="strip"></div><div class="cel" id="cel" aria-live="polite"></div><div class="feed" id="feed"></div></div>
+ <div class="pin" id="pin"><div class="strip" id="strip"></div><div class="tick" id="tick" role="marquee" aria-label="Latest plays"><span class="tkl" id="tkl">LIVE</span><div class="tkw"><div class="tkt" id="tkt"></div></div></div></div>
  <div class="tools" id="tools">
   <div id="chips" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"></div>
   <button class="upl" id="uplBtn">Import</button>
@@ -965,6 +978,8 @@ function liveContest(){const pm={dk:new Map(),fd:new Map()};for(const p of S.pla
 /* ---------- live changes: green/red point badges and the play feed ----------
    Each refresh compares every player's stats with the last refresh and describes what changed. */
 const LAST=new Map(),DELTA=new Map(),FEED=[];let feedNew=0;
+/* Scoring plays for the bottom ticker. NHL goals and touchdowns come from the celebration events, which pair QB and receiver. */
+const SCK=NBA?['tpm','two','ftm']:MLB?['hr','rbi','r']:NHL?[]:['fgm','twoPt','dTD'];
 const FEED_LBL=NBA?[['tpm','3-pointer'],['two','2-pointer'],['ftm','free throw'],['reb','rebound'],['ast','assist'],['stl','steal'],['blk','block'],['to','turnover']]
  :NHL?[['hG','goal'],['hA','assist'],['sog','shot on goal'],['hBlk','blocked shot'],['shp','shorthanded pt'],['sv','save'],['ga','goal allowed'],['gW','win']]
  :MLB?[['hr','home run'],['h3','triple'],['h2','double'],['h1','single'],['rbi','RBI'],['r','run'],['bb','walk'],['hbp','hit by pitch'],['sb','stolen base'],['pK','strikeout'],['outs','out'],['pER','earned run'],['pH','hit allowed'],['pBB','walk allowed'],['pW','win']]
@@ -981,7 +996,7 @@ function trackChanges(){const now=Date.now();let added=0;const cel=[];
   if(ev&&prev.ev&&!S.hide.has(g.id)&&Object.keys(ev).some(k=>ev[k]>prev.ev[k]))cel.push({p,d:ev,prev:prev.ev});
   const ddk=r2(dk-prev.dk),dfd=r2(fd-prev.fd);if(!ddk&&!dfd)continue;
   DELTA.set(p.key,{dk:ddk,fd:dfd,at:now});const txt=feedText(prev.snap,snap);
-  FEED.unshift({k:p.key,name:p.name,dk:ddk,fd:dfd,tdk:dk,tfd:fd,txt,at:now,clk:gStat(g)});added++}
+  FEED.unshift({k:p.key,name:p.name,dk:ddk,fd:dfd,tdk:dk,tfd:fd,txt,at:now,clk:gStat(g),sc:!S.hide.has(g.id)&&SCK.some(k=>(snap[k]||0)>(prev.snap[k]||0))});added++}
  if(FEED.length>40)FEED.length=40;feedNew=added;celebrate(cel)}
 const sgn=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
 function dltHtml(p,site){const d=DELTA.get(p.key);if(!d||Date.now()-d.at>60000)return '';const v=d[site];if(!v)return '';return `<i class="dlt ${v>0?'up':'dn'}">${sgn(v)}</i>`}
@@ -1029,8 +1044,17 @@ function celebrate(evs){const now=Date.now(),P=(p,site)=>fmt(pts(p,site)),nm=p=>
  for(const a of PEND){if(used.has(a))continue;const wait=(a.k==='pa'||a.k==='re')&&now-a.at<20000;if(wait)continue;used.add(a);
   celPush('td','🏈 TOUCHDOWN! 🏈',site=>`${a.p.name} · ${a.k==='r'?'rushing TD':a.k==='re'?'TD catch':a.k==='pa'?'TD pass':'return TD'} · +${TDV[a.k]} → ${P(a.p,site)}`,a.p.key)}
  for(let i=PEND.length-1;i>=0;i--)if(used.has(PEND[i]))PEND.splice(i,1)}
-function renderCel(){const el=$('#cel');if(!el)return;const now=Date.now();const L=AL.filter(x=>x.big&&x.site===S.site&&now-x.at<10000).slice(0,2);
- const k=L.map(a=>a.at+a.kind+a.txt).join('|');if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=L.map(a=>`<div class="celb ${a.kind}" role="status"><b>${esc(a.big)}</b><small>${esc(a.txt)}</small></div>`).join('')}
+function renderCel(){const el=$('#tick');if(!el)return;const site=S.site,now=Date.now(),nm=n=>shortNm(n);
+ const big=AL.filter(x=>x.big&&x.site===site).map(x=>({at:x.at,kind:x.kind,h:`<b class="tk-${x.kind}">${x.kind==='hat'?'🎩 HAT TRICK':x.kind==='goal'?'🚨 GOAL':'🏈 TD'}</b> ${esc(x.txt)}`}));
+ const pl=FEED.filter(f=>f[site]).map(f=>({at:f.at,h:`<b>${esc(nm(f.name))}</b> ${esc(f.txt)} <em class="${f[site]>0?'up':'dn'}">${sgn(f[site])}</em> → ${fmt(site==='dk'?f.tdk:f.tfd)}`}));
+ const hl=AL.filter(x=>!x.big&&x.site===site&&now-x.at<30*60000).slice(0,3).map(x=>({at:x.at,h:`<b class="tk-hl ${x.kind}">${esc(x.txt.split(' · ')[0])}</b> ${esc(x.txt.split(' · ').slice(1).join(' · '))}`}));
+ const L=[...hl,...[...big,...pl].sort((a,b)=>b.at-a.at).slice(0,10)];const live=S.games.some(g=>g.state==='in');el.classList.toggle('show',L.length>0||live);
+ const hot=AL.find(x=>x.big&&x.site===site&&now-x.at<10000);const lab=$('#tkl');
+ const lt=hot?(hot.kind==='hat'?'HAT TRICK!':hot.kind==='goal'?'GOAL!':'TOUCHDOWN!'):'LIVE';if(lab&&lab.textContent!==lt){lab.textContent=lt;lab.className='tkl'+(hot?' hot '+hot.kind:'')}
+ const k=L.map(x=>x.at+x.h).join('|');if(el.dataset.k===k)return;el.dataset.k=k;
+ if(!L.length){const t=$('#tkt');t.innerHTML='<span class="tki" style="opacity:.6">Plays show here as they happen</span>';t.style.animationName='none';return}const one=L.map(x=>`<span class="tki">${x.h}</span>`).join('<i class="tks">•</i>')+'<i class="tks">•</i>';
+ const t=$('#tkt');t.style.animationName='none';t.innerHTML=one+one;const w=t.scrollWidth/2;t.style.animationDuration=Math.max(14,w/50)+'s';void t.offsetWidth;t.style.animationName=''}
+if(typeof setInterval==='function')setInterval(()=>{if(document.visibilityState==='visible')renderCel()},2000);
 /* ---------- highlight alerts: flash in the pinned bar ---------- */
 const AL=[],ALSS={};let alNew=0;
 const hiddenG=id=>S.hide.has(id);
@@ -1184,7 +1208,7 @@ function renderDays(){const days=[...new Set(S.games.map(g=>dayKey(g.date)))].so
  el.innerHTML=days.map(d=>`<button class="chip${S.day===d?' on':''}" data-day="${d}">${esc(new Date(d+'T12:00').toLocaleDateString([],{weekday:'short',month:'numeric',day:'numeric'}))}</button>`).join('')+`<button class="chip${!S.day?' on':''}" data-day="">All week</button>`}
 function stripGames(){const T=tracked();return (T?dayGames().filter(g=>T.has(g.id)):dayGames()).filter(g=>!S.hide.has(g.id))}
 function renderStrip(){const gs=stripGames();
- renderCel();{const fe=$('#feed');if(fe){const h=alHtml()+feedHtml();if(fe.innerHTML!==h)fe.innerHTML=h}}
+ renderCel();
  $('#strip').innerHTML=gs.length?gs.map(g=>{const t=(x,o)=>`<div class="gt${g.state==='post'&&x.score<o.score?' lose':''}"><span>${x.rank?'<small class="rk">'+x.rank+'</small>':''}${esc(x.abbr)}</span><i class="pd${g.state==='in'&&g.poss===x.id?(g.rz?' rz':' has'):''}"></i><span class="sc">${g.state==='pre'?'':x.score}</span></div>`;
   return `<button class="gc${S.game===g.id?' on':''}" data-game="${g.id}" aria-label="${esc(g.away.abbr+' at '+g.home.abbr)}">${t(g.away,g.home)}${t(g.home,g.away)}<div class="gs"><b>${esc(gStat(g))}</b>${g.state==='in'&&g.down?' · '+esc(g.down):''}</div></button>`}).join(''):'<div class="empty" style="padding:8px">No games on the schedule right now.</div>'}
 function renderChips(){const c=S.contest||S.lu||(S.lib.length&&S.myE.length);

@@ -5,6 +5,7 @@
 - **GOAL!** banner for NHL goals with the scorer, PP or shorthanded goal, the points it was worth and his new total. **HAT TRICK!** gets its own bigger banner (DraftKings adds its +3 bonus).
 - **TOUCHDOWN!** banner for NFL and college football. Rushing TD: +6 and his total. Passing TD: QB and receiver together, QB +4 and receiver +6, each with his total. Catches and passes that ESPN reports a refresh apart are paired up.
 - All highlights and banners use the site you pick: DraftKings points on DraftKings, FanDuel points on FanDuel.
+- The play bar under the scores is now a running ticker, like ESPN's bottom line: highlights first, then the 10 latest plays, scrolling at a steady pace. Its label flashes GOAL!, TOUCHDOWN! or HAT TRICK! when one happens. Press and hold to pause it.
 - Search finds teams too: abbreviation (MIL), nickname (Bucks), city or school (Milwaukee), or full name.
 
 ## Dec 12, 2026: Slate Breakers, highlights, projected finish, game picker, box scores
