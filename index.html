@@ -66,6 +66,10 @@ body[data-site=dk] .slate button.on{background:var(--brand);color:var(--brandInk
 .tabs.seg button.on{background:var(--panel)!important;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .days{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
 .strip{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+/* Scores stay in view while you scroll: pinned just under the header. */
+.strip{position:sticky;top:var(--hdrH,0px);z-index:15;background:var(--bg);border-bottom:1px solid transparent}
+.strip.stuck{border-bottom-color:var(--line);box-shadow:0 6px 12px -8px rgba(0,0,0,.5)}
+.out .sel-top{margin:2px 0 10px}
 .days::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
 .gc{flex:none;scroll-snap-align:start;width:156px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
 .gc.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
@@ -242,7 +246,8 @@ const norm=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const blank=()=>({cmp:0,att:0,pYd:0,pTD:0,int:0,car:0,rYd:0,rTD:0,rec:0,tgt:0,reYd:0,reTD:0,fl:0,retTD:0,fgm:0,fga:0,fgLong:0,fgD:[],twoPt:0,mn:0,bp:0,bFgm:0,bFga:0,tpm:0,tpa:0,ftm:0,fta:0,reb:0,ast:0,stl:0,blk:0,to:0,pf:0,dnp:false,tech:0,ej:false,on:false,starter:false,mnF:0,ab:0,h:0,h2:0,h3:0,hr:0,rbi:0,r:0,bb:0,hbp:0,sb:0,bk:0,outs:0,pH:0,pR:0,pER:0,pBB:0,pHBP:0,pK:0,pc:0,pW:0,pL:0,pSV:0,pCG:0,pSHO:0,pNH:0,bo:0,sub:'',subFor:'',out:false,outWhy:'',up:0,lead:false,base:0,pitching:false,role:'',hG:0,hA:0,sog:0,hBlk:0,ppp:0,shp:0,soG:0,toi:0,pim:0,hits:0,pm:0,sa:0,ga:0,sv:0,gW:0,gOTL:0,so:false,boxLeft:0,xpm:0,xpa:0,sk:0,dInt:0,fr:0,dTD:0,sf:0,pa:0});
 const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
 const MULT=sl=>sl==='CPT'?1.5:sl==='MVP'?(NBA||MLB?2:1.5):sl==='STAR'?1.5:sl==='PRO'?1.2:1;
-const fmt=x=>(Math.round(x*10)/10).toFixed(1);
+/* Points are shown exactly as DraftKings and FanDuel show them (up to 2 decimals, no rounding to 1). Estimates use fmtE. */
+const fmt=x=>{const r=Math.round((+x||0)*100)/100;return String(Object.is(r,-0)?0:r)},fmtE=x=>(Math.round(x*10)/10).toFixed(1);
 
 const S={follow:new Set(LS.get(SK('follow'),[])),site:LS.get('site','dk'),mode:LS.get('mode','dfs'),filter:'all',game:null,day:null,q:'',src:'',
  stars:new Set(LS.get(SK('stars'),[])),props:{},open:new Set(),openE:new Set(),contest:null,lu:null,myE:[],exp:new Map(),expN:new Map(),fromC:false,mySite:'dk',upTab:'c',paid:LS.get('paid',.2),simAt:0,simDirty:true,rootMap:new Map(),slate:LS.get(SK('slate'),'main'),user:LS.get('user',''),fdUser:LS.get('fdUser',''),users:LS.get('users',[]),lib:[],cur:LS.get(SK('cur'),''),backend:LS.get('backend',''),
@@ -1051,12 +1056,12 @@ function visible(){const q=norm(S.q);const ids=new Set((q?dayGames():stripGames(
 function bestChance(p){const a=(S.props[p.key]||[]).map(pr=>chance(p,pr)).filter(Boolean);return a.length?Math.max(...a.map(x=>x.pct)):-1}
 const pc=x=>x>=.995?'99%+':x>0&&x<.005?'<1%':Math.round(x*100)+'%';
 function outlook(c,my){const m=c.sim,best=my[0];const need=Math.max(0,m.projWin-best.live),needC=Math.max(0,m.cashLine-best.live);
- const rr=(a,cls,title)=>`<div class="${cls}"><h4>${title}</h4>${a.length?a.map(x=>{const p=S.players.get(x.k);const g=p&&S.gm.get(p.gameId);return `<div class="rr"><div class="rn"><b>${esc(p?p.name:x.k)}</b><span>You ${Math.round(x.me*100)}% · ahead of you ${Math.round(x.fa*100)}% · chasing ${Math.round(x.fc*100)}%</span><span>${g?esc(gStat(g))+' · ':''}~${fmt(x.left)} pts left</span></div><em class="sw ${x.v>0?'for':'against'}">${x.v>0?'+':''}${fmt(x.v)}</em></div>`}).join(''):'<div class="rr"><span>No one stands out right now</span></div>'}</div>`;
+ const rr=(a,cls,title)=>`<div class="${cls}"><h4>${title}</h4>${a.length?a.map(x=>{const p=S.players.get(x.k);const g=p&&S.gm.get(p.gameId);return `<div class="rr"><div class="rn"><b>${esc(p?p.name:x.k)}</b><span>You ${Math.round(x.me*100)}% · ahead of you ${Math.round(x.fa*100)}% · chasing ${Math.round(x.fc*100)}%</span><span>${g?esc(gStat(g))+' · ':''}~${fmtE(x.left)} pts left</span></div><em class="sw ${x.v>0?'for':'against'}">${x.v>0?'+':''}${fmtE(x.v)}</em></div>`}).join(''):'<div class="rr"><span>No one stands out right now</span></div>'}</div>`;
  const opts=[[.45,'Top 45% (double-up)'],[.25,'Top 25%'],[.2,'Top 20% (typical GPP)'],[.1,'Top 10%'],[.01,'Top 1%']];
  return `<div class="out"><h3>Win outlook</h3>
-  <div class="kpis"><div class="kpi"><b>${pc(m.anyWin)}</b><span>Chance you take 1st</span></div><div class="kpi"><b>${r1(m.cashExp)}</b><span>Lineups likely to cash</span></div><div class="kpi"><b>${fmt(m.projWin)}</b><span>Likely winning score</span></div><div class="kpi"><b>+${fmt(need)}</b><span>Your best needs to win</span></div></div>
-  <p>Your best lineup needs about <b>${fmt(need)}</b> more points to win${needC>0?` and <b>${fmt(needC)}</b> more to cash`:' and is above the projected cash line'}. Projected cash line: ${fmt(m.cashLine)}.</p>
-  <div class="sel"><label for="paidSel">Places paid</label><select id="paidSel">${opts.map(([v,l])=>`<option value="${v}"${Math.abs(v-S.paid)<1e-9?' selected':''}>${l}</option>`).join('')}</select><span>${m.paidN.toLocaleString()} places</span></div>
+  <div class="sel sel-top"><label for="paidSel">Places paid</label><select id="paidSel">${opts.map(([v,l])=>`<option value="${v}"${Math.abs(v-S.paid)<1e-9?' selected':''}>${l}</option>`).join('')}</select><span>${m.paidN.toLocaleString()} places</span></div>
+  <div class="kpis"><div class="kpi"><b>${pc(m.anyWin)}</b><span>Chance you take 1st</span></div><div class="kpi"><b>${r1(m.cashExp)}</b><span>Lineups likely to cash</span></div><div class="kpi"><b>${fmtE(m.projWin)}</b><span>Likely winning score</span></div><div class="kpi"><b>+${fmtE(need)}</b><span>Your best needs to win</span></div></div>
+  <p>Your best lineup needs about <b>${fmtE(need)}</b> more points to win${needC>0?` and <b>${fmtE(needC)}</b> more to cash`:' and is above the projected cash line'}. Projected cash line: ${fmtE(m.cashLine)}.</p>
   ${m.hidden>.02?`<p class="note" style="margin:10px 0 0">${Math.round(m.hidden*100)}% of the field's roster spots are still hidden, because DraftKings doesn't show players until their games start. Hidden spots are counted as average players with their whole game left. Import a fresh file after later games kick off and Sweatboard will fill them in.</p>`:''}
   <p>Your best lineup has <b>${m.aheadN>=400?'400+':m.aheadN}</b> lineups ahead of it and <b>${m.chaseN>=400?'400+':m.chaseN}</b> close enough behind to pass it.</p>
   ${m.root.length||m.fade.length?`<div class="rt">${rr(m.root,'for','Root for')}${rr(m.fade,'against','Root against')}</div>`:`<p class="note" style="margin:10px 0 0"><b>Nobody to root for or against yet.</b> ${m.hidden>.02?'Every player the field has revealed is finished or barely matters to you. Players in later games are left out until DraftKings shows who owns them. Download the file again after the next kickoff.':'No remaining player swings your lineups much either way.'}</p>`}
@@ -1275,5 +1280,7 @@ liveCycle().then(async()=>{try{const lib=await libP;if(Array.isArray(lib)&&lib.l
  reMatchContest();setMine();S.simDirty=true;render()}catch(e){console.warn(e)}takeShared()});
 }
 </script>
+<script>(()=>{const hd=document.querySelector('header'),st=document.getElementById('strip'),set=()=>document.documentElement.style.setProperty('--hdrH',hd.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(hd);
+ addEventListener('scroll',()=>{const r=st.getBoundingClientRect();st.classList.toggle('stuck',scrollY>0&&r.top<=hd.offsetHeight+1)},{passive:true})})()</script>
 </body>
 </html>

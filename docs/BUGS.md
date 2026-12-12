@@ -13,3 +13,9 @@
 | 9 | Fixed | On the live server, "Find my contests" for NFL failed: Cloudflare's free plan allows 50 outside calls per request and the slate had 52 live contests to check. | Fixed: the server searches in rounds of about 40 (`next`/`from`), and the app keeps asking until all are checked. |
 | 10 | Medium | A download's charge appears in the *next* call's quota headers, so the server books it late and under the wrong endpoint. Totals and the budget guard catch up on the next call. | Open. Plan: book a download at its known cost (lineup count) and reconcile with the headers. |
 | 11 | Fixed | NHL shots on goal always 0 (found live Dec 11): ESPN's box score now labels shootout goals "SOG" and shots on goal "S". Broke SOG points, the 5+ shot bonus and SOG props. | Fixed: read columns by ESPN's data keys first; never treat a shootout column as shots. Checked live: 36/36 skaters match. |
+| 12 | Fixed | Points were rounded to one decimal (6.75 showed as 6.8), so they didn't match DraftKings. | Fixed: actual points show exactly (up to 2 decimals); only estimates (likely winning score, cash line, swing) stay at one decimal. |
+| 13 | Fixed | The "Places paid" picker sat in the middle of the Win outlook explanation. | Fixed: moved to the top of Win outlook, under the heading. |
+| 14 | Fixed | Game scores scrolled away when you scrolled down. | Fixed: the score strip stays pinned under the header. |
+| 15 | Open | CBB: for 30–60 s after importing, players on teams whose rosters aren't loaded yet count as 0. | Plan: load all rosters right after import. |
+| 16 | Open | Filter chips overlap on iPhone-width screens when the Games chip is shown (college). | Plan: let the chip row scroll or wrap. |
+| 17 | Open | NHL (and maybe CBB) "likely winning score" is too high: per-player swing in the simulation is too wide. | Plan: calibrate with tonight's final results. |
