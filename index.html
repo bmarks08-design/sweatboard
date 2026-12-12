@@ -461,10 +461,10 @@ function espnNHL(g,j){const bx=j.boxscore||{},{m,line,byName}=espnLines();
   for(const cat of tp.statistics||[]){const L=(cat.labels||cat.names||[]).map(x=>String(x).toUpperCase()),K=(cat.keys||[]).map(String);
    const gl=/goal/i.test(String(cat.name||cat.type||cat.text||''))||L.includes('SV')||L.includes('GA')||K.includes('saves');
    for(const a of cat.athletes||[]){const ath=a.athlete;if(!ath||!ath.displayName)continue;const x=line(ath,tm),s=x.stats,st=a.stats||[];if(gl)x.pos='G';if(!st.length)continue;
-    const v=(ls,ks)=>{for(const l of ls){const i=L.indexOf(l);if(i>=0)return String(st[i]??'')}for(const k of ks){const i=K.indexOf(k);if(i>=0)return String(st[i]??'')}return ''};
+    const v=(ls,ks)=>{for(const k of ks){const i=K.indexOf(k);if(i>=0)return String(st[i]??'')}for(const l of ls){const i=L.indexOf(l);if(i>=0&&!(K[i]&&/shootout/i.test(K[i])))return String(st[i]??'')}return ''};
     const n=(ls,ks)=>parseFloat(v(ls,ks))||0;s.toi=secOf(v(['TOI'],['timeOnIce']));s.pim=n(['PIM'],['penaltyMinutes']);
     if(gl){s.sa=n(['SA'],['shotsAgainst']);s.ga=n(['GA'],['goalsAgainst']);s.sv=n(['SV','SAVES'],['saves']);if(!s.sv&&s.sa)s.sv=Math.max(0,s.sa-s.ga)}
-    else{s.hG=n(['G'],['goals']);s.hA=n(['A'],['assists']);s.sog=n(['SOG','S'],['shotsOnGoal','shotsTotal','shots']);s.hBlk=n(['BS','BLK'],['blockedShots']);s.hits=n(['HT','H'],['hits']);s.pm=n(['+/-'],['plusMinus'])}}}}
+    else{s.hG=n(['G'],['goals']);s.hA=n(['A'],['assists']);s.sog=n(['S','SOG'],['shotsOnGoal','shotsTotal','shots']);/* ESPN: S = shots on goal; SOG = shootout goals (Dec 2026) */s.hBlk=n(['BS','BLK'],['blockedShots']);s.hits=n(['HT','H'],['hits']);s.pm=n(['+/-'],['plusMinus'])}}}}
  const lines=[...m.values()],pp=espnNHLPlays(g,j.plays||j.scoringPlays||[],lines,byName);
  if(g.state==='post'){const win=g.home.score>g.away.score?g.home.id:g.away.id;
   for(const tid of [g.home.id,g.away.id]){const gs=lines.filter(x=>x.pos==='G'&&x.teamId===tid&&(x.stats.toi>0||x.stats.sa>0)).sort((a,b)=>b.stats.toi-a.stats.toi);if(!gs.length)continue;
