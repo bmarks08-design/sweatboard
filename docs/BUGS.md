@@ -24,4 +24,4 @@
 | 20 | Fixed | NBA, NHL and college basketball kept showing yesterday's games the next morning, because ESPN's default scoreboard day rolls over late (still Dec 11 at 10:45 AM ET on Dec 12). | The app now asks ESPN for the phone's date; until 6 AM it keeps last night's slate so late games can finish. |
 | 21 | Fixed | Brandin Podziemski shown as ejected: his "free throw flagrant 2 of 2" matched the Flagrant 2 rule. | Only the foul itself (Flagrant Foul Type 2) counts. |
 | 22 | Fixed | Charles Bassey shown as D (reads as doubtful): ESPN lists NBA probable/questionable as Day-To-Day. | Shown as DTD. |
-| 23 | Open | FanDuel lineup CSV showed 7 of 9 spots, which skewed ownership. | Need the file to find which column or names were dropped. |
+| 23 | Fixed | FanDuel lineup CSV showed 7 of 9 spots, which skewed ownership. | FanDuel NBA uses combined spots (G/F, F/C) the parser did not know. Now all 9 load. |

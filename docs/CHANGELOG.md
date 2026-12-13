@@ -1,5 +1,9 @@
 # Changelog
 
+## FanDuel combined roster spots
+
+- FanDuel NBA lineup files now load all 9 spots. The G/F and F/C columns were being dropped, which skewed exposure and ownership.
+
 ## Dec 13, 2026: Plays view, ejection and injury-tag fixes
 
 - **Plays** (new tab next to DFS pts and Props): every play from ESPN's play-by-play as a card, with a colored header (TOUCHDOWN, FIELD GOAL, BIG PLAY for 20+ yards, RED ZONE, TURNOVER, SACK, GOAL, 3-POINTER, DUNK, BLOCK, STEAL, HOME RUN, STRIKEOUT...), the game score and clock, ESPN's description, and each player in the play with the points it gave him and his total. On NFL scoring plays and turnovers the defense's change shows too. Filters: Big plays, All plays, My players.
