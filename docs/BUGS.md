@@ -22,3 +22,6 @@
 | 18 | Fixed (not yet pushed) | When no followed game was live the app checked every 5 minutes, so a game's first goal or basket could show up to 5 minutes late (NHL 206 s at LA @ SJ puck drop; one college game 124 s). | Now checks every 30 s from 15 minutes before a followed game starts. |
 | 19 | Open | Test container restarts kill the overnight monitor; six gaps on Dec 11. Not an app bug. | Run long tests in shorter, re-armed blocks. |
 | 20 | Fixed | NBA, NHL and college basketball kept showing yesterday's games the next morning, because ESPN's default scoreboard day rolls over late (still Dec 11 at 10:45 AM ET on Dec 12). | The app now asks ESPN for the phone's date; until 6 AM it keeps last night's slate so late games can finish. |
+| 21 | Fixed | Brandin Podziemski shown as ejected: his "free throw flagrant 2 of 2" matched the Flagrant 2 rule. | Only the foul itself (Flagrant Foul Type 2) counts. |
+| 22 | Fixed | Charles Bassey shown as D (reads as doubtful): ESPN lists NBA probable/questionable as Day-To-Day. | Shown as DTD. |
+| 23 | Open | FanDuel lineup CSV showed 7 of 9 spots, which skewed ownership. | Need the file to find which column or names were dropped. |

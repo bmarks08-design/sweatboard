@@ -1,5 +1,12 @@
 # Changelog
 
+## Dec 13, 2026: Plays view, ejection and injury-tag fixes
+
+- **Plays** (new tab next to DFS pts and Props): every play from ESPN's play-by-play as a card, with a colored header (TOUCHDOWN, FIELD GOAL, BIG PLAY for 20+ yards, RED ZONE, TURNOVER, SACK, GOAL, 3-POINTER, DUNK, BLOCK, STEAL, HOME RUN, STRIKEOUT...), the game score and clock, ESPN's description, and each player in the play with the points it gave him and his total. On NFL scoring plays and turnovers the defense's change shows too. Filters: Big plays, All plays, My players.
+- The same cards are in each game's box score sheet, under a new Plays tab.
+- Fixed: a player was marked ejected after making a flagrant free throw ("free throw flagrant 2 of 2" read as a Flagrant 2). Only an actual Flagrant Foul Type 2 counts now.
+- Fixed: ESPN's NBA "Day-To-Day" showed as **D**, which reads as doubtful. It now shows **DTD** in amber; Q, P, D, O and IR keep their meaning.
+
 ## Dec 12, 2026 (later): smarter ticker, bonus moments
 
 - Highlights (top scorer, Slate Breaker, top value, biggest dud, hidden gem) appear in the ticker once every 5 minutes, or once when a new one happens. The rest of the ticker is plays.
